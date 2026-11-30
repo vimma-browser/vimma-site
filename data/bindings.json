@@ -65,6 +65,11 @@
               "mode": "help"
             }
           ]
+        },
+        {
+          "name": "messages",
+          "description": "List the window's last notices with their time (:messages)",
+          "keys": []
         }
       ]
     },
@@ -1086,6 +1091,19 @@
               "keys": "ctrl+shift+p",
               "chords": [
                 "ctrl+shift+p"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "temporary_tab",
+          "description": "New tab in a new temporary container (deleted when its last tab closes)",
+          "keys": [
+            {
+              "keys": "ctrl+b t",
+              "chords": [
+                "ctrl+b",
+                "t"
               ]
             }
           ]
@@ -3505,6 +3523,11 @@
         {
           "name": "control_command",
           "description": "Full control for a while: :control on <minutes>, off",
+          "keys": []
+        },
+        {
+          "name": "api_command",
+          "description": "APIs for agents: list the services (:api), :api refresh <name>",
           "keys": []
         }
       ]
