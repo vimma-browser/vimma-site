@@ -8,21 +8,21 @@
 
 <h2 id="vimmas-own-agent">Vimma's own agent</h2>
 
-<p>A chat window where you write a task, watch every step it takes, add instructions or stop it, all from the keyboard. It needs no separate program. In the browser it works only in the agent workspace and stops at the same checkpoints as any agent, whatever model drives it.</p>
+<p>A chat window where you write a task, watch every step it takes, add instructions or stop it, all from the keyboard. It needs no separate program.</p>
 
 <ol class="steps-list">
   <li>Press <kbd>ctrl+b</kbd> <kbd>i</kbd> (or type <code>:agent</code>). The window opens where the side panel opens, with its input focused. A private window has no agent.</li>
-  <li>Press <kbd>Esc</kbd>, then <kbd>m</kbd>, to pick a model: one on a local server (Ollama, LM Studio or the llama.cpp server, which Vimma finds on <code>127.0.0.1</code> while the picker is open), Anthropic's API or an OpenAI-compatible endpoint with your key, or an agent CLI you already use (Claude Code, Codex or Gemini CLI) on its own login, with no API key. A key goes into Firefox's login storage, encrypted with your system keyring when you have one, otherwise as Firefox's saved passwords are (readable from a copy of your profile if you set no primary password), and is never shown again.</li>
+  <li>Press <kbd>Esc</kbd>, then <kbd>m</kbd>, to pick a model: one on a local server (Ollama, LM Studio or the llama.cpp server, which Vimma finds on <code>127.0.0.1</code> while the picker is open), Anthropic's API or an OpenAI-compatible endpoint with your key, or an agent CLI you already use (Claude Code, Codex or Gemini CLI) on its own login, with no API key. A key goes into Firefox's login storage, encrypted with a key in your desktop keyring (through libsecret; on macOS, the Keychain), and is never shown again. On Linux without libsecret, it is protected as Firefox's saved passwords are: readable from a copy of your profile if you set no primary password.</li>
   <li>Type the task and press <kbd>Enter</kbd>. That lets this conversation act in the agent workspace without asking at each step, for this one task. <kbd>ctrl+Enter</kbd> sends it and asks you before every step instead; <kbd>shift+Enter</kbd> starts a new line.</li>
 </ol>
 
 <ul>
   <li><strong>Where your data goes.</strong> The window's first line names the model and where the data goes, such as <code>stays on this machine</code> or <code>page text sent to api.anthropic.com</code>. Before the first task to a model off this machine, the window says what is sent (page text the agent reads, field values it sees, screenshots and your messages) and sends nothing until you press <kbd>y</kbd>. The provider's own terms apply to what it receives; for a local address you typed yourself, that server's settings decide whether it sends anything on. <code>local_only = true</code> under <code>[agent]</code> refuses every model that is not on this machine.</li>
   <li><strong>An agent CLI keeps its own tools.</strong> Claude Code, Codex or Gemini CLI run from the window still have the shell, file and web tools their own settings allow, outside Vimma's questions and with your rights, and a page can steer the model into using them. Allow them only what you would allow in a terminal. A shell command it started may outlive a stop.</li>
-  <li><strong>Checkpoints still ask.</strong> Sending a form with text or personal details, paying, showing you a page and the downloads that always ask still ask every time, in a bordered slot above the input that takes only <kbd>y</kbd> and <kbd>n</kbd> (and <kbd>a</kbd> on a form question that offers <code>a always here</code>). Nothing you type in the input and nothing the model writes answers it.</li>
-  <li><strong>Stop it</strong> with <kbd>s</kbd> after <kbd>Esc</kbd>, <code>:agent stop</code> or <kbd>ctrl+b</kbd> <kbd>shift+a</kbd>; the task's grant ends with it. <kbd>q</kbd> closes the window.</li>
+  <li><strong>Checkpoints still ask.</strong> Sending a form with text or personal details, paying, showing you a page and the downloads that always ask still ask every time, in a bordered slot above the input that takes only <kbd>y</kbd> and <kbd>n</kbd> (and <kbd>a</kbd> on a form question that offers <code>a always here</code>). Nothing you type in the input and nothing the model writes answers it. <kbd>n</kbd> refuses that step, not the task: the agent may go on another way.</li>
+  <li><strong>Stop it</strong> with <kbd>s</kbd> after <kbd>Esc</kbd>, or <code>:agent stop</code>; the task's grant ends with it. While a question waits in the slot, <kbd>s</kbd> does nothing; <code>:agent stop</code> typed outside the window, such as on the page, withdraws it and stops the task. <kbd>ctrl+b</kbd> <kbd>shift+a</kbd> takes you to a waiting question; only with none waiting does it stop every task and end every grant. <kbd>q</kbd> closes the window.</li>
   <li><strong>Give it a page</strong> with <kbd>P</kbd> (or <code>:agent give</code>): after a question, the tab moves to the agent workspace and is reopened with that workspace's cookies, never yours.</li>
-  <li><strong>What is kept.</strong> Conversations survive a restart: your messages, the agent's replies and a short summary of each task, encrypted with your system keyring when you have one, otherwise as Firefox's saved passwords are. Page text, element lists and screenshots are never stored. <code>:agent forget all</code> deletes every conversation.</li>
+  <li><strong>What is kept.</strong> Conversations survive a restart: your messages, the agent's replies and a short summary of each task, encrypted as API keys are. Page text, element lists and screenshots are never stored. <code>:agent forget all</code> deletes every conversation.</li>
 </ul>
 
 <h2 id="connecting-an-agents-tool">Connect an agent's tool</h2>
@@ -48,7 +48,7 @@
 <tr><td>Allow this agent every tool for 15 minutes only</td><td><kbd>15a</kbd></td></tr>
 <tr><td>Deny it</td><td><kbd>n</kbd>, <kbd>Esc</kbd> or <kbd>Enter</kbd></td></tr>
 <tr><td>Deny it and ignore this agent until it reconnects</td><td><kbd>x</kbd></td></tr>
-<tr><td>Answer a request that is waiting; with none, end every grant</td><td><kbd>ctrl+b</kbd> <kbd>shift+a</kbd></td></tr>
+<tr><td>Answer a request that is waiting; with none, end every grant and stop Vimma's own agent's tasks</td><td><kbd>ctrl+b</kbd> <kbd>shift+a</kbd></td></tr>
 </tbody></table></div>
 
 <ul>
@@ -89,16 +89,16 @@
 
 <ul>
   <li><strong>Pages there get less than yours:</strong> no permission prompts, no pop-ups, and links to other apps open nothing.</li>
-  <li><strong>Downloads ask and are kept apart.</strong> A grant lets the agent's own downloads through, but not dangerous or unscanned ones or those a page started. They are saved in <code>~/Downloads/vimma-agent/</code> only, readable by you alone. Vimma never opens them, refuses one over plain <code>http</code>, and scans each with ClamAV if your system has it.</li>
+  <li><strong>Downloads are kept apart.</strong> They are saved in <code>~/Downloads/vimma-agent/</code> only, readable by you alone. Vimma never opens them, refuses one over plain <code>http</code>, and scans each with ClamAV if your system has it.</li>
   <li><strong>To share a page of yours</strong>, move its tab to the agent workspace (<kbd>m</kbd> in the <kbd>ctrl+b</kbd> <kbd>w</kbd> picker). It is reopened with the agent workspace's cookies, never yours.</li>
 </ul>
 
 <h2 id="ending-an-agents-access">End an agent's access</h2>
 
 <ul>
-  <li><kbd>ctrl+b</kbd> <kbd>shift+a</kbd> with nothing waiting, or <code>:mcp revoke</code>: ends every grant now. The agents stay connected, and their next requests ask.</li>
+  <li><kbd>ctrl+b</kbd> <kbd>shift+a</kbd> with nothing waiting, or <code>:mcp revoke</code>: ends every grant now. The agents stay connected, and their next requests ask. <kbd>ctrl+b</kbd> <kbd>shift+a</kbd> also stops Vimma's own agent's tasks.</li>
   <li><kbd>x</kbd> on a question: denies everything that agent asked and ignores it until it reconnects.</li>
-  <li><code>:mcp off</code>: disconnects every MCP agent and ends their grants. It does not stop Vimma's own agent: stop that with <kbd>s</kbd> in its window, <code>:agent stop</code> or <kbd>ctrl+b</kbd> <kbd>shift+a</kbd>.</li>
+  <li><code>:mcp off</code>: disconnects every MCP agent and ends their grants. Vimma's own agent keeps working: <kbd>s</kbd> or <code>:agent stop</code> stops its task.</li>
   <li><code>:mcp forget</code>: deletes the agent workspace's cookies and site data, so any login an agent used there is gone.</li>
   <li>Removing the server from your tool (<code>claude mcp remove vimma</code>, <code>codex mcp remove vimma</code>, <code>copilot mcp remove vimma</code>) stops it from starting.</li>
 </ul>
@@ -111,12 +111,12 @@
 
 <section class="box note" aria-labelledby="before-you-turn-it-on">
 <h3 class="box-title" id="before-you-turn-it-on">Before you turn it on</h3>
-<p>The control socket gives full control of the browser to any program that has its token, which anything running as your user can read: such a program can type into your logged-in sites, change any setting and open local files. Leave it off unless you script Vimma. AI agents do not need it. While agents are on, each new full-control connection asks you first in Vimma, with a code that <code>vimma-ctl</code> prints in your terminal: answer <kbd>y</kbd> only if the codes match. <code>:control on 15</code> turns full control on for 15 minutes, then off again. An agent that asks you to turn full control on, or to run <code>vimma-ctl send-keys</code>, is asking for keys in every workspace: say no.</p>
+<p>The control socket gives full control of the browser to any program that has its token, which anything running as your user can read: such a program can type into your logged-in sites, change any setting and open local files. Leave it off unless you script Vimma. While agents are on, each new full-control connection asks you first in Vimma, with a code that <code>vimma-ctl</code> prints in your terminal: answer <kbd>y</kbd> only if the codes match. <code>:control on 15</code> turns full control on for 15 minutes, then off again. An agent that asks you to turn full control on, or to run <code>vimma-ctl send-keys</code>, is asking for keys in every workspace: say no.</p>
 </section>
 
 <ol class="steps-list">
   <li>In <code>about:config</code>, set <code>vimma.control.enabled</code> to <code>true</code>. It starts at once.</li>
-  <li>Use the <code>vimma-ctl</code> that came with Vimma. <code>vimma-ctl --version</code> names the Vimma version it came with.</li>
+  <li>Use the <code>vimma-ctl</code> that came with Vimma; <code>vimma-ctl --version</code> names that version.</li>
 </ol>
 
 <pre class="code">vimma-ctl state<span class="c">                    # mode, pending keys, workspace, tabs</span>
@@ -134,7 +134,6 @@ vimma-ctl open https://example.com<span class="c"> # in a new tab</span></pre>
   <li><a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#using-an-agent-cli-in-the-chat-window">Using an agent CLI in the chat window</a>: Claude Code, Codex and Gemini CLI on their own logins, and <a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#running-an-agent-cli-headless">running one headless</a> from a script.</li>
   <li><a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#connecting-an-agents-tool">Connecting an agent's tool</a>: each tool's configuration file, opencode and Copilot included, and what the agent gets back; <a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#timeouts-in-agent-tools">timeouts in agent tools</a>.</li>
   <li>Every tool in full: <a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#moving-around-a-page">moving around a page</a>, <a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#listing-a-pages-buttons-and-fields">listing its buttons and fields</a>, <a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#clicking-on-a-page">clicking</a>, <a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#filling-in-a-form">filling in a form</a>, <a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#seeing-a-page">seeing a page</a>, <a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#reading-a-pages-errors">reading its errors</a> and <a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#showing-you-a-page">showing you a page</a>.</li>
-  <li><a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#answering-an-agent">Answering an agent</a> and <a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#checkpoints-sending-a-form-and-paying">checkpoints</a>, with every rule for what counts as paying and which forms ask.</li>
   <li><a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#downloads-from-the-agent-workspace">Downloads from the agent workspace</a> and <a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#virus-scanning-with-clamav">virus scanning with ClamAV</a>.</li>
   <li><a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#keeping-agents-out-of-your-vimma-profile">Keeping agents out of your Vimma profile</a> and <a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#full-control-while-agents-are-on">full control while agents are on</a>.</li>
   <li><a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#when-to-use-playwright-instead">When to use Playwright instead</a>: testing your own site, CI and scripted runs belong in a throwaway profile.</li>
