@@ -76,6 +76,7 @@ toolbar = &quot;hidden&quot;<span class="c">        # Firefox's toolbar: &quot;h
 pdf_outline = &quot;shown&quot;<span class="c">     # outline when a PDF opens: &quot;shown&quot; or &quot;hidden&quot;</span>
 tabline = &quot;auto&quot;<span class="c">          # tab line: &quot;auto&quot; (2+ tabs), &quot;always&quot; or &quot;off&quot;</span>
 tabline_width = 14<span class="c">        # columns for each tab's name (4–60)</span>
+tabline_mouse = false<span class="c">     # true: click a tab to switch, double click to close</span>
 
 [statusbar]
 tab = true<span class="c">                # false: no tab title while the tab line shows</span>
@@ -85,11 +86,12 @@ source = &quot;omarchy&quot;<span class="c">        # your Omarchy theme where i
 name = &quot;vimma&quot;<span class="c">            # the built-in palette (the only one)</span>
 <span class="c"># appearance = &quot;system&quot;   # &quot;system&quot;, &quot;dark&quot;, &quot;light&quot;; unset: :theme</span>
 font = &quot;monospace&quot;<span class="c">        # the status bar's and pickers' font</span>
+font_size = 13<span class="c">            # px (9–32): Vimma's own text; web pages keep theirs</span>
 
 [theme.colors]
 <span class="c"># accent = &quot;#7aa2f7&quot;      # any key of Omarchy's colors.toml</span></pre>
 
-<p>More: <a href="{{root}}docs/tabs/#tab-line">tab line</a> · <a href="{{root}}docs/bookmarks/#firefoxs-bookmarks-toolbar">Bookmarks Toolbar</a> · <a href="{{root}}docs/pdf/">PDF viewer</a> · <a href="#colours">colours</a> · <a href="#your-own-colours">your own colours</a></p>
+<p>More: <a href="{{root}}docs/tabs/#tab-line">tab line</a> · <a href="{{root}}docs/bookmarks/#firefoxs-bookmarks-toolbar">Bookmarks Toolbar</a> · <a href="{{root}}docs/pdf/">PDF viewer</a> · <a href="#colours">colours</a> · <a href="#your-own-colours">your own colours</a> · <a href="https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md#text-size">text size</a></p>
 
 <h3 id="set-workspaces">Workspaces and where links open</h3>
 
@@ -138,13 +140,16 @@ check = true<span class="c">              # false: stops the check every 12 hour
 <span class="c"># enabled = false         # agents may connect; unset: :mcp on|off</span>
 workspace = &quot;agent&quot;<span class="c">       # the agent workspace's name</span>
 ask_timeout = 50<span class="c">          # seconds a question waits for you (10–300)</span>
-notify = true<span class="c">             # a desktop notification when an agent asks</span>
+notify = true<span class="c">             # a desktop notification of a question or a task's end</span>
 grant_minutes = 0<span class="c">         # minutes a bare a allows; 0: until it quits</span>
 grant_max_minutes = 480<span class="c">   # most minutes a count before a allows (1–1440)</span>
 max_read_chars = 200000<span class="c">   # most page text one read gives (1000–500000)</span>
 download_dir = &quot;~/Downloads/vimma-agent&quot;<span class="c">  # where agent downloads go</span>
 download_max_mb = 200<span class="c">     # largest agent download, in MB (1–4096)</span>
 clamav_max_age_days = 7<span class="c">   # oldest ClamAV definitions a scan trusts (1–90)</span>
+api_per_minute = 120<span class="c">      # API reads of one agent or service a minute (1–600)</span>
+api_propose = &quot;ask&quot;<span class="c">       # &quot;off&quot;: agents may not propose an API</span>
+save_max_chars = 500000<span class="c">   # longest file the agent saves (1000–5000000)</span>
 
 [agent]
 <span class="c"># default = &quot;ollama&quot;      # the provider new conversations start with</span>
@@ -162,7 +167,7 @@ max_cost = 2<span class="c">              # cost a task stops at, with prices se
 <span class="c"># endpoint = &quot;http://127.0.0.1:11434/v1&quot;</span>
 <span class="c"># model = &quot;qwen3:14b&quot;</span></pre>
 
-<p>More: <a href="{{root}}docs/agent-workspace/">agents</a> · <a href="{{root}}docs/agent-workspace/#vimmas-own-agent">Vimma's own agent</a></p>
+<p>More: <a href="{{root}}docs/agent-workspace/">agents</a> · <a href="{{root}}docs/agent-workspace/#vimmas-own-agent">Vimma's own agent</a> · <a href="{{root}}docs/agent-workspace/#apis-for-agents">APIs for agents</a></p>
 
 <p>An older file's <code>schema</code> line is ignored: keep it or delete it.</p>
 
