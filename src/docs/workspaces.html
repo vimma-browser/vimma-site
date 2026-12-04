@@ -96,6 +96,6 @@ workspace = &quot;work&quot;</pre>
 
 <ul>
   <li>Rules apply to what you open yourself: an address you type, <code>:open</code>, a bookmark or a link from another app. A link that a page opens stays in that page's workspace, so no site can open another site with your other logins. The status bar names the workspace the rule would choose, and <code>:route move</code> takes the tab there.</li>
-  <li>On Linux, routing by app works through <code>vimma-open</code>: Vimma's packages make it the command their desktop entry runs, so it sees links while Vimma is your default browser, and command-line tools need <code>BROWSER=vimma-open</code>. A link from an app Vimma cannot identify, a Flatpak for example, follows only the <code>domain</code> and <code>url</code> rules. On macOS, app rules do not apply yet.</li>
+  <li>On Linux, routing by app works through <code>vimma-open</code>: Vimma's packages make it the command their desktop entry runs, so it sees links while Vimma is your default browser, and command-line tools need <code>BROWSER=vimma-open</code>. A link from an app Vimma cannot identify, a Flatpak for example, follows only the <code>domain</code> and <code>url</code> rules. On macOS, a link from another app carries that app's bundle identifier and the name of its program, and a rule can name either (<code>app = &quot;com.microsoft.teams2&quot;</code>); command-line tools need <code>BROWSER</code> set to <code>vimma-open</code>, which Homebrew puts on your <code>PATH</code>.</li>
   <li>Private windows are never routed.</li>
 </ul>
