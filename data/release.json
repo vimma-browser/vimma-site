@@ -1,16 +1,16 @@
 {
   "repo": "https://github.com/vimma-browser/vimma",
-  "tag": "v0.1.27",
-  "version": "0.1.27",
+  "tag": "v0.1.28",
+  "version": "0.1.28",
   "firefox": "161.0.1",
-  "commit": "b0df756236e594533362a61344d301ee70ab6651",
-  "published": "2026-12-04",
-  "url": "https://github.com/vimma-browser/vimma/releases/tag/v0.1.27",
+  "commit": "337ba6fb35fb26802f33de4d4e2da08a059375b0",
+  "published": "2026-12-06",
+  "url": "https://github.com/vimma-browser/vimma/releases/tag/v0.1.28",
   "assets": {
-    "deb": "vimma_0.1.27_amd64.deb",
-    "rpm": "vimma-0.1.27-1.x86_64.rpm",
-    "appimage": "vimma-0.1.27-x86_64.AppImage",
-    "tarball": "vimma-0.1.27-linux-x86_64.tar.xz",
-    "dmg": "vimma-0.1.27-macos-aarch64.dmg"
+    "deb": "vimma_0.1.28_amd64.deb",
+    "rpm": "vimma-0.1.28-1.x86_64.rpm",
+    "appimage": "vimma-0.1.28-x86_64.AppImage",
+    "tarball": "vimma-0.1.28-linux-x86_64.tar.xz",
+    "dmg": "vimma-0.1.28-macos-aarch64.dmg"
   }
 }

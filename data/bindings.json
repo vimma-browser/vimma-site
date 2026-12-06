@@ -1587,6 +1587,25 @@
               "mode": "insert"
             }
           ]
+        },
+        {
+          "name": "login_fill",
+          "description": "Fill the login form from your password manager (:login)",
+          "keys": [
+            {
+              "keys": "ctrl+b s",
+              "chords": [
+                "ctrl+b",
+                "s"
+              ]
+            },
+            {
+              "keys": "gl",
+              "chords": [
+                "gl"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -3551,6 +3570,11 @@
         {
           "name": "addon_popup",
           "description": "Open an add-on's popup by name (:addon name)",
+          "keys": []
+        },
+        {
+          "name": "addon_commands",
+          "description": "Picker of every add-on's commands (:addoncommands)",
           "keys": []
         }
       ]
