@@ -104,10 +104,10 @@ the [user guide](guide.md); planned work is on the
   answer. With the toolbar hidden, the default, the icon is out of sight too; show the toolbar (`ctrl+b u`)
   and click the key icon to save the password.
 - [Routing rules](guide.md#routing-which-workspace-a-link-opens-in) do not move a page's own
-  navigation or the links a page opens. App rules do not recognise links from Flatpak or other
-  sandboxed apps, from apps that open links through the desktop portal (Ghostty's link clicks
-  on Linux), from apps started through systemd (`uwsm app`), or from a program that has exited
-  before its link arrives. Behind a tmux, zellij or detached herdr server, the names end at the
+  navigation or the links a page opens. App rules do not recognise a link from a program that
+  has exited before its link arrives. On Linux, they do not recognise links from Flatpak or
+  other sandboxed apps, from apps that open links through the desktop portal (Ghostty's link
+  clicks), or from apps started through systemd (`uwsm app`). Behind a tmux, zellij or detached herdr server, the names end at the
   multiplexer: a rule for the terminal behind it does not match. On macOS, a link a
   command-line tool opens itself with `open` or `osascript` (without `BROWSER=vimma-open`)
   carries no names, nor does Handoff, and when two links from different apps start Vimma at
@@ -126,6 +126,21 @@ the [user guide](guide.md); planned work is on the
 - Only toolbar-button popups open from Vimma. Address-bar buttons, sidebars and an add-on's
   context-menu entries need Firefox's own UI.
 - An add-on's shortcut on a key Vimma binds never reaches the add-on; rebind one of the two.
+- The login key fills at once only from Firefox's saved logins and from a manager with a fill
+  command (Bitwarden, KeePassXC-Browser). For a manager without one (1Password, Proton Pass and
+  the others of the guide's table) it opens the popup, and you pick the login there, or labels
+  the manager's list when that list is already open under the field.
+- A menu an add-on draws in the page that never takes keyboard focus (Proton Pass's list of
+  logins) is reached with hints only (`f`, or the login key while the list is open), not with
+  `Down` and `Enter`.
+- A page can embed an add-on's own page in a frame and move focus into it from script. The
+  status bar then shows INSERT and your keys go to that frame, never to the page, until `Esc`.
+- What a manager does with several logins for a site, a locked vault or a first use on a site
+  is the manager's own, as is whether `Esc` closes a menu it drew in the page.
+- The login key counts Firefox's saved logins for the field's address, its `http:` twin and its
+  parent hosts down to the site's domain. A login saved only on a sibling host
+  (`accounts.example.com` used on `www.example.com`) is not counted, and the key says there is
+  no saved login: focus the field (`gi`) and press `Down` to see Firefox's list.
 
 ## Panes
 
@@ -165,6 +180,10 @@ the [user guide](guide.md); planned work is on the
   password or payment card field on screen has a value, but a card number the page copies into
   other text, or draws on a canvas, is not recognised, nor one the user or the page shows only
   for the moment of the drawing. A page with a data: or blob: frame, which Vimma cannot check, is never captured.
+  Nor is a page with a frame of an extension in it, shown or hidden: an add-on that keeps a
+  frame of its own in every page, as some password managers do in a login field, leaves the
+  agent no screenshot there. What an extension draws in the page's own document is not told
+  apart from the page and is captured.
   Only http and https pages are captured.
 - `vimma_console` returns what Firefox still keeps: the last 250 console messages of any kind
   per content process, shared with the other tabs of the same site, and the last 1,000 console
@@ -191,9 +210,10 @@ the [user guide](guide.md); planned work is on the
   value the agent fills in, and a short number typed into a text field (up to three digits, with
   decimals, such as a quantity, but also a three-digit code). Text a page's script copies into
   hidden fields before the click is not seen either. `a always here` on a form's question lets the
-  same button on the same site send without asking until the grant ends, whatever text or personal
-  details its later forms send (a payment, a password, card, one-time-code or file field, a form
-  with more than 64 fields besides hidden ones, a value too long for Vimma to read whole (over 1024
+  same button on the same site send up to 50 more times without asking until the grant ends,
+  whatever text or personal details its later forms send (a payment, a password, card, one-time-code
+  or file field, a form with more than 64 fields besides hidden ones, a value too long for Vimma to
+  read whole (over 1024
   characters), or a form whose fields Vimma could not read still asks).
   Paying is recognised by a payment card field the page shows, in any frame, or by the pressed
   button's or followed link's words (a fixed list in six languages). A checkout that shows neither,
@@ -204,33 +224,50 @@ the [user guide](guide.md); planned work is on the
   without a form, and whose words do not say it pays, is an ordinary click. The total a payment's
   question quotes is what the page states.
 - [APIs for agents](guide.md#apis-for-agents) take OpenAPI 3.0 or 3.1 and Swagger 2.0
-  descriptions in JSON only, never YAML; a service authenticates with no token or with one token in a header,
-  never OAuth, cookies or a token in the address; GraphQL, file uploads, binary replies and streams
-  are not supported. A body that takes one of several shapes shows the agent its first 24, and a
-  find's line names the first and as many more as fit in 1,000 characters; an operation whose path
-  the description writes with a query other than up to four fixed `name=value` pairs, or with a
-  fragment that is not one word, is left out, and one whose fixed pair's name looks like a
-  credential (`access_token=…`) cannot be called. A `GET` that changes something on a service that
-  misuses the method runs as a read, under the agent's grant. What an agent reads with your token
-  can leave in the address of a page it opens later, as page text can. A write's question cuts each
-  value
-  at 40 columns; `:mcp request` shows the whole body. `base` cannot be a local address or name,
-  so a service on your own network is reachable only through its pages, and the check of the
-  address a name resolves to does not see through a proxy. `:mcp log` keeps the last 500 requests
-  of the API tools (finding, calls and proposals) and the last 100 other agent requests, in
-  memory only; older rows are gone. The rates of API calls, a service's pause after it asks
-  Vimma to wait (at most 5 minutes) and the loop breaker's pause are held in memory: a restart
-  forgets them, and an agent that reconnects starts with fresh rates of its own, while each
-  service's rates hold across agents. `save_as` saves JSON replies of at most 5 MiB each, into a
-  file of at most 20,971,520 characters for one reply; a reply nested deeper than 64 levels is
-  refused, and so is a `.csv` file of more than 2,000,000 cells for a reply. It follows a
-  service's `Link: rel="next"` pages only under the service's `base`, over `https`, for at most
-  20 pages, 50 MiB of replies, 10,000,000 values and 5 minutes, into a file of at most 104,857,600 characters and,
-  as `.csv`, 10,000,000 cells; these limits are fixed. A service that pages by a cursor or a page
-  number in its body or query, without a `Link` header, is saved one page a call. A `.csv` file saved without `fields` has the first object's keys as its columns, so a key
-  that only later objects have is left out: name the columns with `fields`, or save `.json`. A
-  number beyond 2^53, such as a 64-bit id, is written rounded. A `save_as` counts against the
-  5 saves a minute and 50 a connection of a file Vimma's own agent saves.
+  descriptions in JSON only, never YAML. GraphQL, file uploads, binary replies and streams are
+  not supported.
+- A service's API signs in with no token, with one token in a header or a query parameter, or
+  with a user name and password as basic authentication. There is no OAuth sign-in: a service
+  that signs in only with OAuth takes an access token you paste, until that token expires. A
+  site's cookies are never sent.
+- `base` cannot be a local address or name, so a service on your own network is reachable only
+  through its pages, and the check of the address a name resolves to does not see through a
+  proxy.
+- A body that takes one of several shapes shows the agent its first 24, and a find's line names
+  the first and as many more as fit in 1,000 characters. An operation whose path the description
+  writes with a query other than up to four fixed `name=value` pairs, or with a fragment that is
+  not one word, is left out, and one whose fixed pair's name looks like a credential
+  (`access_token=…`) cannot be called.
+- A `GET` that changes something, on a service that misuses the method, runs as a read, under
+  the agent's grant. What an agent reads with your token can leave in the address of a page it
+  opens later, as page text can.
+- An API write's question cuts each value at 40 columns; `:mcp request` shows the whole body.
+- An agent asks for a recording of a site's API (`vimma_api_record`, behind
+  `vimma.feature.api_record`) at most 3 times a minute and 10 times on one connection or in one
+  task of a conversation; after your `n`, it is not asked about that site again until that task
+  or connection ends. One recording runs at a time, and it records every agent tab on the site,
+  so a second agent at work on the same site meanwhile is recorded too (shapes only).
+- A recording cannot reach data that a site's pages get as HTML or React Server Components, nor
+  a search that runs on another company's host (Algolia, Klevu and the like): it counts those
+  requests, names the three other hosts with the most of them, and the agent uses the site's
+  pages for that part. It cannot tell a search host from a tracker's by its name.
+- `:mcp log` keeps the last 500 requests of the API tools (finding, calls and proposals) and the
+  last 100 other agent requests, in memory only; older rows are gone.
+- The rates of API calls, a service's pause after it asks Vimma to wait (at most 5 minutes) and
+  the loop breaker's pause are held in memory: a restart forgets them, and an agent that
+  reconnects starts with fresh rates of its own, while each service's rates hold across agents.
+- `save_as` saves JSON replies of at most 5 MiB each, into a file of at most 20,971,520
+  characters for one reply; a reply nested deeper than 64 levels is refused, and so is a `.csv`
+  file of more than 2,000,000 cells for a reply. A `save_as` counts against the 5 saves a minute
+  and 50 a connection of a file Vimma's own agent saves.
+- `save_as` follows a service's `Link: rel="next"` pages only under the service's `base`, over
+  `https`, for at most 20 pages, 50 MiB of replies, 10,000,000 values and 5 minutes, into a file
+  of at most 104,857,600 characters and, as `.csv`, 10,000,000 cells; these limits are fixed. A
+  service that pages by a cursor or a page number in its body or query, without a `Link` header,
+  is saved one page a call.
+- A `.csv` file that `save_as` writes without `fields` has the first object's keys as its
+  columns, so a key that only later objects have is left out: name the columns with `fields`, or
+  save `.json`. A number beyond 2^53, such as a 64-bit id, is written rounded.
 - Each agent tool's own approvals, sandbox and timeouts are its own; Vimma neither reads nor
   changes them. What an agent does outside Vimma, with its shell and files, is up to that tool
   ([what Vimma protects](guide.md#what-vimma-protects-and-what-it-does-not)).
@@ -241,9 +278,10 @@ the [user guide](guide.md); planned work is on the
   on one laptop CPU: a 35B mixture-of-experts model completed the ten-item shopping list in 17
   minutes, and the smaller ones completed few or none of their lists. Whether a local model calls
   tools well depends on the model and the server running it.
-- A local address may itself forward to a hosted model: the window says `stays on this machine`
-  only for a local server's model picked in the window, and `local endpoint` for an address
-  typed by hand.
+- A local address may itself forward to a hosted model. The window goes by the address alone:
+  it says `stays on this machine` for `127.0.0.1` on the port of Ollama (11434), LM Studio
+  (1234) or the llama.cpp server (8080), whatever answers there, and `local endpoint` for any
+  other address on this machine.
 - Token counts are the provider's; a server that reports none is estimated from the characters
   sent. Cost is shown, and `max_cost` applies, only for a provider with `price_in` and
   `price_out` in `config.toml`, in whatever currency those are.
@@ -258,10 +296,11 @@ the [user guide](guide.md); planned work is on the
 - On a Linux system with libsecret but no keyring answering (none running, or an unlock prompt
   left open for 30 seconds), a conversation is stored with the key of Firefox's saved passwords,
   so it is protected as above until its next save after the keyring answers. API keys cannot be
-  stored or used while no keyring runs; behind an unlock prompt, storing one waits for it. With a primary password set and not entered that session, the conversation is
-  kept only until Vimma quits, since a save never asks for the password; a line in the
-  conversation says which applies. A save still waiting for the keyring when Vimma quits is
-  lost; the conversation keeps its previous save.
+  stored or used while no keyring runs; behind an unlock prompt, storing one waits for it. With
+  a primary password set and not entered that session, the conversation is kept only until Vimma
+  quits, since a save never asks for the password; a line in the conversation says which
+  applies. A save still waiting for the keyring when Vimma quits is lost; the conversation keeps
+  its previous save.
 - While a checkpoint waits in the chat window's slot, the window's keys answer only it: to stop
   the task without answering, run `:agent stop` from outside the window, such as from the page.
 - The window does not open in a private window.
