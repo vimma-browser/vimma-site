@@ -155,6 +155,7 @@ function github(overrides: Record<string, { status: number; text: string }> = {}
     [`${RAW}/surfer.json`]: ok({ version: { product: "firefox", version: "158.0" } }),
     [`${RAW}/docs/guide.md`]: ok("# Vimma user guide\n"),
     [`${RAW}/docs/limits.md`]: ok("# Known limits\n"),
+    [`${RAW}/docs/config.md`]: ok("# config.toml reference\n"),
     [`${RAW}/docs/bindings.json`]: ok(BINDINGS),
     ...overrides,
   };
@@ -188,6 +189,7 @@ test(
     assert.deepEqual(json(dir, "data/release.json"), RELEASE);
     assert.equal(readFileSync(join(dir, "data/docs/guide.md"), "utf8"), "# Vimma user guide\n");
     assert.equal(readFileSync(join(dir, "data/docs/limits.md"), "utf8"), "# Known limits\n");
+    assert.equal(readFileSync(join(dir, "data/docs/config.md"), "utf8"), "# config.toml reference\n");
     assert.deepEqual(json(dir, "data/docs/source.json"), {
       repo: RELEASE.repo,
       ref: "v0.1.2",

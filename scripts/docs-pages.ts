@@ -203,6 +203,15 @@ export const DOC_PAGES: DocPage[] = [
     anchors: ["configtoml", "search-engines", "aboutvimma", "settings-aboutconfig", "colours-and-themes"],
   },
   {
+    slug: "settings",
+    title: "config.toml reference",
+    nav: "Every setting",
+    headTitle: "config.toml reference: every setting, with its default",
+    group: "Make it yours",
+    description: "Every setting config.toml takes, one table per section: its default and what it does.",
+    blocks: [],
+  },
+  {
     slug: "firefox-shortcuts",
     title: "Coming from Firefox",
     headTitle: "Coming from Firefox: your bookmarks, shortcuts and add-ons in Vimma",

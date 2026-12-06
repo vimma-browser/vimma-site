@@ -112,6 +112,7 @@ export function linker(ids: IdMap, here: string, root: string, ref: string, guid
     }
     if (path === "bindings.md") return `${root}keys/`;
     if (path === "limits.md") return `${root}docs/limits/`;
+    if (path === "config.md") return `${root}docs/settings/${hash === "" ? "" : `#${hash}`}`;
     if (path.endsWith("README.md")) return `${root}docs/install/`;
     // specs, ADRs, the runbook and the plan: the file in Vimma's repository on GitHub, at the
     // release the copies came from
@@ -177,6 +178,12 @@ function limitsLinks(titles: string[], limits: MdSection, root: string): string 
   return `<h2 id="known-limits">Known limits</h2>
 <p>Vimma is alpha. What does not work yet, or works with a catch, is listed on the known limits page:</p>
 <ul class="limit-links">${items.join("")}</ul>`;
+}
+
+/** The settings page body: Vimma's config.toml reference in full, its title left to the page. */
+function settingsPage(config: MdSection, opts: RenderOptions): string {
+  const top = config.children[0] ?? fail("config.md has no title");
+  return [renderBlocks(top.body, opts), ...top.children.map((c) => renderSection(c, opts, 2))].join("\n");
 }
 
 /** The limits page body: each section's bullets, minus the ones the same commit's guide contradicts. */
@@ -396,6 +403,7 @@ export function buildDocs(rootDir: string): {
   const read = (p: string): string => readFileSync(join(rootDir, p), "utf8");
   const guideMd = rewriteGuide(read("data/docs/guide.md"));
   const limitsMd = read("data/docs/limits.md");
+  const configMd = read("data/docs/config.md");
   const guide = parseSections(guideMd);
   const limits = parseSections(limitsMd);
   const keys = readBindings(rootDir);
@@ -444,6 +452,8 @@ export function buildDocs(rootDir: string): {
       sections = intro;
     } else if (page.slug === "limits") {
       sections = limitsPage(limits, opts);
+    } else if (page.slug === "settings") {
+      sections = settingsPage(parseSections(configMd), opts);
     } else {
       // the guide.md blocks sit under one "Details" heading, a level down
       const level = 3;
@@ -493,7 +503,9 @@ ${keysTables(secs, { level: 3, idPrefix: "keys-", filterable: false })}`;
     const keysFrom = `<code>docs/bindings.json</code> at <a href="${VIMMA_REPO}/commit/${escapeHtml(keys.commitFull)}"><code>${escapeHtml(keys.commit)}</code></a> (${escapeHtml(keys.date)})`;
     // a page with no guide.md text (config) is all hand-written but its keys table
     const hasGuide = page?.slug === "limits" || !!page?.blocks.some((b) => "guide" in b || "guideParas" in b);
-    const src = page && !page.handWritten
+    const src = page?.slug === "settings"
+      ? `<p class="source">This page is built from Vimma's <code>docs/config.md</code> at <a href="${VIMMA_REPO}/commit/${escapeHtml(source.commit)}"><code>${escapeHtml(source.commit)}</code></a> (${escapeHtml(source.date)}).</p>`
+      : page && !page.handWritten
       ? hasGuide
         ? `<p class="source">The guide at the top is written for this site; the details are built from Vimma's <code>docs/${page.slug === "limits" ? "limits" : "guide"}.md</code> at <a href="${VIMMA_REPO}/commit/${escapeHtml(source.commit)}"><code>${escapeHtml(source.commit)}</code></a> (${escapeHtml(source.date)})${hasKeys ? `, and the keys from ${keysFrom}` : ""}.</p>`
         : `<p class="source">This page is written for this site${hasKeys ? `; the keys are built from Vimma's ${keysFrom}` : ""}.</p>`
@@ -507,7 +519,12 @@ ${src}
 ${pager(nav, i, root)}
 </article>
 </div>`;
-    const fromGuide = page && !page.handWritten ? [page.slug === "limits" ? "data/docs/limits.md" : "data/docs/guide.md"] : [];
+    const fromGuide =
+      page?.slug === "settings"
+        ? ["data/docs/config.md"]
+        : page && !page.handWritten
+          ? [page.slug === "limits" ? "data/docs/limits.md" : "data/docs/guide.md"]
+          : [];
     pages.push({
       slug: entry.slug,
       out: pageUrl(entry.slug),
@@ -534,7 +551,7 @@ ${pager(nav, i, root)}
     index.push(...indexPage(title, `../${meta.out}`, filled));
   }
 
-  return { pages, index, source, markdown: fullMarkdown(guideMd, limitsMd, ids, source, guideIds), faq };
+  return { pages, index, source, markdown: fullMarkdown(guideMd, limitsMd, configMd, ids, source, guideIds), faq };
 }
 
 /**
@@ -542,13 +559,13 @@ ${pager(nav, i, root)}
  * the docs pages and every link made absolute: to the docs page that renders the heading, or to
  * the file on GitHub.
  */
-function fullMarkdown(guideMd: string, limitsMd: string, ids: IdMap, source: Source, guideIds: ReadonlySet<string>): string {
+function fullMarkdown(guideMd: string, limitsMd: string, configMd: string, ids: IdMap, source: Source, guideIds: ReadonlySet<string>): string {
   const link = linker(ids, "\0", "https://vimma.dev/", source.ref, guideIds);
   const fix = (md: string, file: string): string =>
     md.replace(/\]\(([^)\s]+)\)/g, (all, href: string) => {
       const to = link(href.startsWith("#") && file === "limits.md" ? `limits.md${href}` : href);
       return to === null ? all : `](${to})`;
     });
-  const note = `<!-- Vimma's user guide and known limits, from ${VIMMA_REPO} at ${source.commit} (${source.date}). The site's docs at https://vimma.dev/docs/ are built from the same text. -->`;
-  return `${note}\n\n${fix(guideMd, "guide.md").trim()}\n\n${fix(limitsMd, "limits.md").trim()}\n`;
+  const note = `<!-- Vimma's user guide, known limits and config.toml reference, from ${VIMMA_REPO} at ${source.commit} (${source.date}). The site's docs at https://vimma.dev/docs/ are built from the same text. -->`;
+  return `${note}\n\n${fix(guideMd, "guide.md").trim()}\n\n${fix(limitsMd, "limits.md").trim()}\n\n${fix(configMd, "config.md").trim()}\n`;
 }

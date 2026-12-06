@@ -206,7 +206,7 @@ hourly run picks the release up.
   GitHub (or the tag given), takes the Vimma and Firefox versions from its title (`Vimma 0.1.2 ·
   Firefox 158.0`; Firefox from `surfer.json` at the tag if the title has none), the `.deb`,
   AppImage, tarball, `.rpm` and macOS `.dmg` names from its assets, and copies `docs/guide.md`,
-  `docs/limits.md` and `docs/bindings.json` at the tag's commit. It writes `data/release.json`, `data/docs/` and
+  `docs/limits.md`, `docs/config.md` and `docs/bindings.json` at the tag's commit. It writes `data/release.json`, `data/docs/` and
   `data/bindings.json` with their source files, and only once everything is fetched and checked.
   It uses `GITHUB_TOKEN` when set, for the API's higher rate limit. Every value it records must
   have its expected form (a version number, a full commit hash, a release URL), since the pages
@@ -287,6 +287,10 @@ with AI agents", "Trust and limits", "Get help"), in the order of `DOC_PAGES` in
    They come from copies of Vimma's `docs/guide.md` and `docs/limits.md` in
    `data/docs/`, taken from the latest release's tag by `npm run release:sync` and committed with
    the commit they came from.
+
+"Every setting" (`settings`) is Vimma's `docs/config.md`, the config.toml reference, rendered in
+full: every setting with its default, one table per section, generated in Vimma from the same
+lines as its default `config.toml`, so it follows each release with nothing to keep in step here.
 
 "Why Vimma" (`src/docs/why.html`, `handWritten` in `docs-pages.ts`) has only the first tier: why a
 browser and not an extension, the long version of the home page's block, then "Vimma compared",

@@ -4,11 +4,12 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { test } from "node:test";
 
 import { rank } from "../src/ts/search.js";
 import { type IdMap, buildDocs, checkGuideLinks, linker, packIndex, textOf } from "./docs.js";
+import { slugify } from "./md.js";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const docs = buildDocs(ROOT);
@@ -221,4 +222,24 @@ test("a hand-written link into the guide fails the build when the heading is gon
   const base = "https://github.com/vimma-browser/vimma/blob/{{release_tag}}/docs/guide.md";
   assert.doesNotThrow(() => checkGuideLinks(`<a href="${base}#downloads">x</a>`, ids, "tabs"));
   assert.throws(() => checkGuideLinks(`<a href="${base}#downloadz">x</a>`, ids, "tabs"), /tabs.*#downloadz/);
+});
+
+test("the settings page shows every table of Vimma's config.toml reference, under its own anchor", () => {
+  const page = docs.pages.find((p) => p.slug === "settings");
+  assert.ok(page, "no settings page");
+  const md = readFileSync(join(ROOT, "data/docs/config.md"), "utf8");
+  const heads = [...md.matchAll(/^### (.+)$/gm)].map((m) => slugify(m[1] ?? ""));
+  assert.ok(heads.length > 20);
+  for (const id of heads) assert.match(page.body, new RegExp(`<h3 id="${id}">`), id);
+  assert.match(page.body, /<table class="plain">/);
+  assert.ok(page.sources.includes("data/docs/config.md"));
+  assert.ok(docs.index.some((e) => e.u === "settings/#mcp"));
+});
+
+test("a link to config.md goes to the settings page, and the config page links it", () => {
+  const link = linker(new Map(), "config", "../../", "v0");
+  assert.equal(link("config.md"), "../../docs/settings/");
+  assert.equal(link("config.md#mcp"), "../../docs/settings/#mcp");
+  const config = docs.pages.find((p) => p.slug === "config")?.body ?? "";
+  assert.match(config, /href="\.\.\/\.\.\/docs\/settings\/"/);
 });
