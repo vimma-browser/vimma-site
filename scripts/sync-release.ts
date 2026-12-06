@@ -8,6 +8,7 @@
 //
 //   data/release.json             the tag, versions, package names and commit (scripts/release.ts)
 //   data/docs/guide.md, limits.md Vimma's docs/guide.md and docs/limits.md, and source.json
+//   data/docs/config.md           Vimma's docs/config.md, the config.toml reference
 //   data/bindings.json            Vimma's docs/bindings.json, and bindings-source.json
 //
 //   npm run release:sync              the latest published release
@@ -30,7 +31,7 @@ import { RELEASE_FILE, type Release, compareVersions, isPackage, parseTitle, pic
 const OWNER_REPO = "vimma-browser/vimma";
 const REPO_URL = `https://github.com/${OWNER_REPO}`;
 const API = `https://api.github.com/repos/${OWNER_REPO}`;
-const DOCS = ["guide.md", "limits.md"];
+const DOCS = ["guide.md", "limits.md", "config.md"];
 
 /** One HTTP GET: the status and the body. Replaced by a stub in the tests. */
 export type Fetcher = (url: string, accept: string) => Promise<{ status: number; text: string }>;
