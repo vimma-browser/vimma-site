@@ -1611,8 +1611,10 @@ before any version of it applied, the toolbar is hidden.
   toolbar), they hide with it and show when `ctrl+b u` brings the toolbar back. On a tiling window
   manager such as Omarchy's, which draws no title bar, nothing changes.
 - **Left as Firefox has it:** customize mode, pop-up windows (they keep their read-only address
-  bar, so a pop-up always says where it comes from), and `F11` and video fullscreen, where
-  Firefox's own toolbar rules apply.
+  bar, so a pop-up always says where it comes from), mini windows (a tab moved into a small
+  window that stays on top, with Firefox's own bar that slides in at the top edge, and Firefox's
+  tab strip rather than the tab line once it holds a second tab), and `F11` and video fullscreen,
+  where Firefox's own toolbar rules apply.
 
 #### Answering a permission prompt
 
@@ -1737,9 +1739,10 @@ The line sits above the address bar, where Firefox's tab strip was. `ctrl+b u` t
 address bar away under it, so the line never moves. Each entry is the tab's number and its name
 (its rename from `ctrl+b shift+t`, else its title, else its URL), cut to `tabline_width`
 columns; `♪` marks a tab playing sound and `▪` after the number a tab shown in a pane of the
-split. The current tab is a bold block, as in the side panel, with its number in the accent
-colour. When the tabs do not fit, the line keeps the current tab in view and shows `‹3` and `5›`
-for the tabs hidden on each side.
+split. A split's tabs are listed in the order of their panes on screen. The current tab is a
+bold block, as in the side panel, with its number in the accent colour. When the tabs do not
+fit, the line keeps the current tab in view and shows `‹3` and `5›` for the tabs hidden on each
+side.
 A private window and the agent workspace list only their own tabs.
 
 To jump, press `gb` in normal mode: every tab in the line gets a label from the link hints'
@@ -1979,6 +1982,7 @@ keys. A `[panel]` after a key means it works only in that mode.
 | `ctrl+b d`                                                                              | Opens the downloads picker: open, show in folder, pause, retry, remove, delete, allow a blocked file ([below](#downloads)).                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `ctrl+b v` / `ctrl+b -`                                                                 | Splits the pane right / down. The new pane opens a new tab (the start page, address bar focused). At most 8 panes by default (`[panes] max`); a refused split says why.                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `ctrl+b h j k l`                                                                        | Focuses the pane left / below / above / right; when several touch, the one used last. `ctrl+w h j k l` in normal mode. The page of that pane gets focus, and the pane a 3 px border in the theme's focus colour.                                                                                                                                                                                                                                                                                                                                                         |
+| `pane.next` / `pane.previous` (no default key)                                          | Focuses the next / previous pane in reading order, the order the status bar's `pane n/m` counts, wrapping round; a count moves that many panes (`3` then the key). Bind them in `config.toml` as tmux's `ctrl+b o` or Vim's `ctrl+w w` if you want them: `next_pane = ["prefix+o"]` under `[keys]`, or `"<C-w>w" = "pane.next"` and `"<C-w>W" = "pane.previous"` under `[modal.normal]`.                                                                                                                                                                                 |
 | `ctrl+b z`, `ctrl+w o`                                                                  | Zooms the pane to the whole window, or back. The other panes' pages pause. A pane focus key unzooms when it moves.                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `ctrl+b x`                                                                              | Closes the pane; its tab stays open. With one pane it closes the tab, as `ctrl+b shift+x`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `ctrl+b shift+h j k l`                                                                  | Swaps the pane with the one left / below / above / right; it keeps focus and its page. `ctrl+w H J K L` in normal mode.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -2015,6 +2019,16 @@ Clicking into a pane focuses it, as `ctrl+b h/j/k/l` would. So does selecting a 
 other way (tab search, `ctrl+tab`, `alt+1..9`): the status bar's `pane n/m` and the
 address bar follow, and a zoom ends, as it does when a pane key moves.
 
+The tab keys walk a split the way you see it. A split's tabs sit next to each other in the tab
+order, in the order of its panes on screen, the order the status bar's `pane n/m` counts: left
+before right and top before bottom, each side of a split before the next. So `gt` / `gT`,
+`ctrl+tab`, `ctrl+b n` / `p`, `alt+1..8` and `ctrl+b 1..9` go through the panes in that order,
+and the tab line and the side panel list them so. A new pane's tab goes right after the pane it
+was split from; a swap or a layout preset moves the tabs with their panes; a tab whose pane
+closes, or whose pane now shows another tab, goes right after the split's tabs, so `gT` from it
+shows the split again. Only the split's own tabs move: every other tab keeps its number.
+`ctrl+shift+pageup` / `ctrl+shift+pagedown` on a pane's tab moves the whole split.
+
 The focused pane has a 3 px border in the theme's focus colour, drawn over the outer edge of its
 page so the page does not move or resize when focus does; the other panes keep a thin separator
 and are not dimmed. There is no border with one pane, on a zoomed pane, while the split is
@@ -2040,7 +2054,8 @@ opened from a link on one of the split's pages goes where Firefox puts it, after
 after the tabs already opened from that page, and a closed tab you reopen with `ctrl+shift+t`
 goes back to its old place. To open new tabs in the focused pane instead, set
 `[panes] new_tab = "pane"` in [config.toml](#configtoml): the new tab then takes that pane's
-place, the split stays, and the tab that pane showed stays open in the workspace.
+place, also in the tab order, the split stays, and the tab that pane showed stays open in the
+workspace, right after the split's tabs.
 
 A split made outside Vimma (Firefox's own split-view command, an extension, or a restored
 Firefox session) becomes the workspace's panes: its tabs side by side in its order, at the
@@ -6140,8 +6155,8 @@ preview at once: `ctrl+b b`, `space` on each of the three (`j` / `k` between the
   the head the panel says `3 marked` (or `range: 2 · 3 marked`).
 - **Order and focus.** The panes take the panel's order (the tab order), whatever order you
   marked them in. The highlighted row has focus if it is marked, otherwise the first marked one.
-  Firefox keeps a split's tabs next to each other in the tab order, so after a split the rows
-  you used may sit together.
+  Firefox keeps a split's tabs next to each other in the tab order, and Vimma keeps them in the
+  order of their panes on screen, so after a split the rows you used sit together in that order.
 - **Layout.** The panes are arranged with this workspace's layout: the preset you last picked
   with `ctrl+b space` or `:layout` when its split has one, otherwise `[panes] layout`: with
   `"dwindle"` (the default) two tabs sit side by side, three make `a | b / c`, four the spiral;
