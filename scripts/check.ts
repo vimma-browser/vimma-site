@@ -31,7 +31,12 @@ import { rules } from "./support.js";
 const ROOT = resolve(import.meta.dirname, "../..");
 const DIST = join(ROOT, "dist");
 const BUDGET = 150 * 1024;
-/** assets/js/vimma-keys.js: every page imports it when the ? overlay first opens. */
+/**
+ * assets/js/vimma-keys.js: every page imports it when the ? overlay first opens. It reached
+ * 31.3 KB with Vimma 0.1.33 (29.2 KB at 0.1.20, about 3 KB a month with the bindings); its rows
+ * became arrays instead of objects (src/ts/vimma-keys.d.ts), which took it to 22.2 KB, so this
+ * budget did not move.
+ */
 const OVERLAY_KEYS = "assets/js/vimma-keys.js";
 const OVERLAY_BUDGET = 32 * 1024;
 /**
