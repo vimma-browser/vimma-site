@@ -67,15 +67,18 @@ npm run release:sync -- v0.1.2     # … of a given release tag
   pages do not load them. The build ships the stylesheets without comments or the whitespace
   around braces (`scripts/css.ts`). If a sync pushes a page over, slim the page or split it, not
   the budget. Two scripts load only on first use, on any page, and so have budgets of their own:
-  the docs search index (`assets/js/docs-index.js`, 112 KB, about 85 KB today), imported on the
-  first search with the search's scoring (`assets/js/search.js`, about 1 KB), and the `?`
-  overlay's list of Vimma keys (`assets/js/vimma-keys.js`, 32 KB, about
-  23 KB today). The index used to count against every docs page, so each new guide section pushed
-  all of them toward 150 KB at once and left about 40 KB for a page's own content. The index
-  leaves out common words (a stop list) and verb forms nearly every section has, words already in
-  a section's page title, heading or snippet, and words inside a longer word of the same section
-  (the search matches substrings), and names each page's title and path once; if it outgrows its
-  budget, slim it the same way. It also leaves out each page's key tables and its "Known limits"
+  the docs search index (`assets/js/docs-index.js`, 150 KB like a page, about 112 KB today),
+  imported on the first search with the search's scoring (`assets/js/search.js`, about 1 KB),
+  and the `?` overlay's list of Vimma keys (`assets/js/vimma-keys.js`, 32 KB, about 31 KB
+  today). The index used to count against every docs page, so each new guide section pushed all
+  of them toward 150 KB at once and left about 40 KB for a page's own content. Its own budget was
+  112 KB until the index reached it with the 0.1.33 guide: it had grown from 85 KB in seven weeks
+  with the guide's sections, not with anything it should not hold, so it now gets a page's
+  budget, since the first search loads one more file. The index leaves out common words (a stop
+  list) and verb forms nearly every section has, shell syntax from the install commands (`${v}`,
+  `2>&1`), words already in a section's page title, heading or snippet, and words inside a longer
+  word of the same section (the search matches substrings), and names each page's title and path
+  once; if it outgrows its budget, slim it the same way. It also leaves out each page's key tables and its "Known limits"
   links, which repeat the keys page and the known limits page, and has the release's facts
   filled in, as the pages do.
 - **seo**: one `<link rel="canonical">` per page with its `https://vimma.dev/` address (none, and
