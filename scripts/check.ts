@@ -37,10 +37,14 @@ const OVERLAY_BUDGET = 32 * 1024;
 /**
  * assets/js/docs-index.js: imported when the docs search is first used, never on page load. It
  * grows with every guide section on every docs page at once, so it has a budget of its own
- * instead of eating into each page's, like the ? overlay's keys.
+ * instead of eating into each page's, like the ? overlay's keys. That budget is a page's: the
+ * first search loads one more file, which may weigh what a page may. 112 KB, set when the index
+ * was 85 KB, held seven weeks of guide growth (Vimma 0.1.8 to 0.1.33, about 4 KB a week, all of
+ * it the sections' own words) and stopped the 0.1.33 sync; a format change that ships page
+ * bodies would still go far past this one.
  */
 const DOCS_INDEX = "assets/js/docs-index.js";
-const DOCS_INDEX_BUDGET = 112 * 1024;
+const DOCS_INDEX_BUDGET = BUDGET;
 
 /** The header's tabs, in order, on every page: Help is there so a bug report is a click away. */
 const SITE_TABS = ["Home", "Docs", "Keys", "Install", "Help", "About", "GitHub"];

@@ -338,6 +338,22 @@ const WEAK = new Set(
   "shows opens keeps closes stays lists takes says leaves changes runs moves asks gets puts adds uses starts follows sees goes makes comes gives brings sets works needs turns".split(" "),
 );
 
+/**
+ * Shell syntax in a code block (the install commands): variables (`${v}`, `v$v`), `&&` and
+ * `2>&1`, and printf's `\n`. A search never types it, so a code block's tokens that hold it are
+ * dropped, before the substring rule below, which keeps the words they held ("appimage",
+ * "pacman") in the list when nothing else holds them. Only these three, and only in code blocks:
+ * `^`, `%`, `{` and `|` are in keys (ctrl+^), percentages and command syntax people search for,
+ * and prose names variables such as `$XDG_RUNTIME_DIR`.
+ */
+const SHELL = /\$|&|\\n/;
+
+/** A text's distinct words as the index stores them, before the stop list and the other rules. */
+const wordsOf = (text: string): string[] =>
+  // a colon or full stop at a word's end is punctuation ("page:", "x86_64."), not part of the
+  // word: without it the word folds into the same word elsewhere in the section
+  [...new Set(text.toLowerCase().split(WORD_SPLIT).map((w) => w.replace(/[:.]+$/, "")))];
+
 /** A page's search entries; `url` is its path from the docs root (docs/), as the index stores it. */
 function indexPage(title: string, url: string, body: string): SearchEntry[] {
   const parts = body.split(/(?=<h[23] id=")/);
@@ -351,14 +367,18 @@ function indexPage(title: string, url: string, body: string): SearchEntry[] {
     const heading = m ? textOf(m[2] ?? "").replace(/\s*\(\d+\)$/, "") : "";
     // no scheme-qualified URLs in the shipped index: it is data, and `npm run check` keeps the
     // site's JS free of URLs; `example.com` still finds them
-    const text = textOf(m ? part.slice(m[0].length) : part).replace(/\b[a-z]+:\/\//g, "");
+    const html = m ? part.slice(m[0].length) : part;
+    const text = textOf(html).replace(/\b[a-z]+:\/\//g, "");
+    const shell = new Set(
+      [...html.matchAll(/<pre\b[\s\S]*?<\/pre>/g)].flatMap((b) =>
+        wordsOf(textOf(b[0]).replace(/\b[a-z]+:\/\//g, "")).filter((w) => SHELL.test(w)),
+      ),
+    );
     // the page title, heading and snippet are in the entry already (p, h, s), and the search
     // matches them there (site.ts), so the word list leaves out the words they hold
     const s = text.length > 80 ? `${text.slice(0, 77).replace(/\s\S*$/, "")}…` : text;
     const head = new Set(`${title} ${heading} ${s.replace(/…$/, "")}`.toLowerCase().split(WORD_SPLIT));
-    // a colon or full stop at a word's end is punctuation ("page:", "x86_64."), not part of the
-    // word: without it the word folds into the same word elsewhere in the section
-    const distinct = [...new Set(text.toLowerCase().split(WORD_SPLIT).map((w) => w.replace(/[:.]+$/, "")))].filter((w) => w.length > 1 && !STOP.has(w) && !head.has(w));
+    const distinct = wordsOf(text).filter((w) => w.length > 1 && !STOP.has(w) && !head.has(w) && !shell.has(w));
     // the search matches substrings (site.ts), so a word inside a longer one ("tab" in "tabs"),
     // in the list or in p, h and s, is found there anyway; only the small bonus for a whole-word
     // match is lost

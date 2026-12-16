@@ -38,6 +38,16 @@ test("the search index has the release's version where a page names it", () => {
   assert.ok(docs.index.some((e) => `${e.s} ${e.w}`.includes(release.version)));
 });
 
+test("the index's word lists hold no shell syntax from code blocks, and the words in it stay searchable", () => {
+  // `v=${v##*/v}`, `2>&1` and `\n[vimma]…` come from the install commands: no one searches by them
+  for (const e of docs.index) assert.doesNotMatch(e.w, /\$\{|v\$v|2>&1|\\n/, e.u);
+  for (const q of ["appimage", "pacman", "sigstore", "--profile", "vimma.repo", "ctrl+^", "42%", "revoke"]) {
+    assert.ok(search(q).length > 0, q);
+  }
+  // a variable in prose stays
+  assert.ok(search("xdg_runtime_dir").some((e) => e.u === "workspaces/#private-workspace"));
+});
+
 test("a search for limits finds the known limits page first", () => {
   const hits = search("limits");
   assert.ok(hits.length > 0);
