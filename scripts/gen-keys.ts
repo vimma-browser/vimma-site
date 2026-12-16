@@ -14,6 +14,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import type { OverlayKeys } from "../src/ts/vimma-keys.js";
 import type { BindingsFile, BindingsSource, Section, VimmaBindings } from "./bindings-types.js";
 
 const ROOT = resolve(import.meta.dirname, "../..");
@@ -65,4 +66,16 @@ export function readBindings(root: string = ROOT): BindingsFile {
   const data = validate(JSON.parse(readFileSync(resolve(root, DATA), "utf8")));
   const src = JSON.parse(readFileSync(resolve(root, SOURCE), "utf8")) as BindingsSource;
   return { commit: src.commit.slice(0, 7), commitFull: src.commit, date: src.date, sections: toSections(data) };
+}
+
+/** The ? overlay's data module (assets/js/vimma-keys.js): the keys page's rows, in the shape
+ * src/ts/vimma-keys.d.ts gives. */
+export function overlayKeys(file: BindingsFile): OverlayKeys {
+  return {
+    commit: file.commit,
+    sections: file.sections.map((s) => [
+      s.title,
+      s.rows.map((r) => [r.action, r.name, r.bindings.map((b) => (b.mode ? [b.chords, b.mode] : [b.chords]))]),
+    ]),
+  };
 }

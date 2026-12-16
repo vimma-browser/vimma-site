@@ -66,11 +66,18 @@ npm run release:sync -- v0.1.2     # … of a given release tag
   150 KB. The home page's bands have their own stylesheet (`assets/css/home.css`), so the docs
   pages do not load them. The build ships the stylesheets without comments or the whitespace
   around braces (`scripts/css.ts`). If a sync pushes a page over, slim the page or split it, not
-  the budget. Two scripts load only on first use, on any page, and so have budgets of their own:
+  the budget. The heaviest is the keys page (about 142 KB with Vimma 0.1.33, growing about 6 KB
+  a month with the bindings); about 29 KB of it is the rows' `data-search` attributes, which
+  repeat each row's text for the filter and are the first thing to build in the browser instead
+  when it nears 150 KB. Two scripts load only on first use, on any page, and so have budgets of their own:
   the docs search index (`assets/js/docs-index.js`, 150 KB like a page, about 112 KB today),
   imported on the first search with the search's scoring (`assets/js/search.js`, about 1 KB),
-  and the `?` overlay's list of Vimma keys (`assets/js/vimma-keys.js`, 32 KB, about 31 KB
-  today). The index used to count against every docs page, so each new guide section pushed all
+  and the `?` overlay's list of Vimma keys (`assets/js/vimma-keys.js`, 32 KB, about 22 KB
+  today). The overlay's keys reached 31.3 KB of their 32 KB with Vimma 0.1.33, having grown
+  about 3 KB a month with Vimma's bindings (29.2 KB at 0.1.20); a third of the file was the field
+  names repeated on each of some 300 rows, so a row is now an array (`[action, name, keys]`, a key
+  `[chords, mode]`; `src/ts/vimma-keys.d.ts`), and the budget stays. If they outgrow it again,
+  look for more bytes no one reads before raising it. The index used to count against every docs page, so each new guide section pushed all
   of them toward 150 KB at once and left about 40 KB for a page's own content. Its own budget was
   112 KB until the index reached it with the 0.1.33 guide: it had grown from 85 KB in seven weeks
   with the guide's sections, not with anything it should not hold, so it now gets a page's

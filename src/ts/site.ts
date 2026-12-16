@@ -11,6 +11,7 @@
 // It imports nothing on load (the docs search's scoring, search.js, comes with the search
 // index); the export keeps it a module, so its top-level names stay out of the global scope.
 import type { SearchEntry } from "./search.js";
+import type { OverlayKeys } from "./vimma-keys.js";
 
 export {};
 
@@ -114,13 +115,6 @@ function keysFilter(
 
 // --- the ? overlay ----------------------------------------------------------------------------
 
-/** assets/js/vimma-keys.js, written by build.ts from data/bindings.json: the keys page's rows.
- * `k` is the keys pressed one after the other, `m` the mode a binding is limited to. */
-interface OverlayKeys {
-  commit: string;
-  sections: { title: string; rows: { action: string; name: string; keys: { k: string[]; m?: string }[] }[] }[];
-}
-
 const helpBody = help?.querySelector<HTMLElement>(".keyhelp-body") ?? null;
 const helpFilterBox = $<HTMLInputElement>("#keyhelp-filter");
 const helpList = $("#keyhelp-list");
@@ -146,14 +140,14 @@ const slug = (s: string): string =>
 /** The same rows as the keys page's tables (scripts/keys-html.ts); keep the two alike. */
 function renderVimmaKeys(data: OverlayKeys, into: HTMLElement): void {
   const out: HTMLElement[] = [];
-  for (const s of data.sections) {
-    const id = `keyhelp-k-${slug(s.title)}`;
+  for (const [title, rows] of data.sections) {
+    const id = `keyhelp-k-${slug(title)}`;
     const section = el("section", "keys-section");
     section.dataset["keysSection"] = "";
     section.setAttribute("aria-labelledby", id);
-    const h = el("h4", undefined, `${s.title} `);
+    const h = el("h4", undefined, `${title} `);
     h.id = id;
-    h.append(el("span", "n", `(${s.rows.length})`));
+    h.append(el("span", "n", `(${rows.length})`));
     const head = el("tr");
     for (const t of ["Action", "Keys", "Name"]) {
       const th = el("th", undefined, t);
@@ -163,33 +157,33 @@ function renderVimmaKeys(data: OverlayKeys, into: HTMLElement): void {
     const thead = el("thead");
     thead.append(head);
     const body = el("tbody");
-    for (const r of s.rows) {
+    for (const [action, name, bindings] of rows) {
       const tr = el("tr");
       tr.dataset["search"] = [
-        s.title,
-        r.action,
-        r.name,
-        r.name.replace(/_/g, " "),
-        ...r.keys.map((b) => `${b.k.join(" ")} ${b.m ?? ""}`),
+        title,
+        action,
+        name,
+        name.replace(/_/g, " "),
+        ...bindings.map(([chords, mode]) => `${chords.join(" ")} ${mode ?? ""}`),
       ]
         .join(" ")
         .toLowerCase();
       const keys = el("span", "bindings");
-      for (const b of r.keys) {
+      for (const [chords, mode] of bindings) {
         const binding = el("span", "binding");
-        b.k.forEach((c, i) => {
+        chords.forEach((c, i) => {
           if (i) binding.append(" ");
           binding.append(el("kbd", undefined, c));
         });
-        if (b.m) binding.append(el("span", "mode", b.m));
+        if (mode) binding.append(el("span", "mode", mode));
         keys.append(binding);
       }
-      if (!r.keys.length) keys.append(el("span", "nokey", "no default key"));
+      if (!bindings.length) keys.append(el("span", "nokey", "no default key"));
       const keysCell = el("td");
       keysCell.append(keys);
       const nameCell = el("td");
-      nameCell.append(el("code", "name", r.name));
-      tr.append(el("td", undefined, r.action), keysCell, nameCell);
+      nameCell.append(el("code", "name", name));
+      tr.append(el("td", undefined, action), keysCell, nameCell);
       body.append(tr);
     }
     const table = el("table", "keys-table");
