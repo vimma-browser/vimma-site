@@ -33,7 +33,9 @@ What works today. Each line links to the section that explains it.
   the page's login from Firefox's saved logins or from your password manager add-on (Bitwarden,
   KeePassXC-Browser, 1Password, Proton Pass and others), and labels a manager's open list of
   logins so that one more key picks one.
-- **[Command line](#the-command-line):** `:` with completion and history.
+- **[Command line](#the-command-line):** `:` with completion and history; `|` runs several
+  commands from one line or one key, and [`[commands]`](#named-commands) gives such a line a
+  name of your own.
 - **[PDFs with the same keys](#pdf-viewer):** `J`/`K` and `12G` by page, zoom and fit (`+`, `-`,
   `a`, `s`), two pages side by side, the outline beside the page with `Tab` and a filter, marks,
   presentation with `:present`, and `page 3/12` with the match count in the status bar. The
@@ -55,8 +57,8 @@ What works today. Each line links to the section that explains it.
   its tabs and split layout across restarts. `ctrl+^` goes back to the last one.
 - **[Private workspace](#private-workspace)** (`ctrl+b shift+p`): Firefox's private browsing,
   one key away.
-- **[Temporary containers](#temporary-containers)** (`ctrl+b t`, `:tmp`): a tab with cookies of
-  its own beside your signed-in tabs, even in one split, deleted when its last tab closes.
+- **[Temporary containers](#temporary-containers)** (`ctrl+b t`, `:tmp`): a pane or tab with
+  cookies of its own beside your signed-in tabs, deleted when its last tab closes.
 - **[Side panel](#side-panel)** (`ctrl+b b`): reaches any tab with Vim's counts (`4j`, `12G`)
   and shows marked tabs together as panes.
 - **[Tab line](#tab-line):** a row of text at the top of the window that lists this workspace's
@@ -109,8 +111,9 @@ What works today. Each line links to the section that explains it.
   - A short message announces each new version once. A security release asks once per session
     whether to show the update command and, once it is in place, whether to restart; `:restart`
     restarts into it.
-  - [`:whatsnew`](#updates) shows what changed in the newest releases, from notes built into
-    Vimma, with the ones since you last looked first.
+  - After an update, one line says once that Vimma is a new version and points to
+    [`:whatsnew`](#updates), which shows what changed in the newest releases, from notes built
+    into Vimma, with the ones since you last looked first.
 
 **Agents and scripts**
 
@@ -2241,12 +2244,15 @@ and `accessibility.typeaheadfind.manual` prefs are `false` in Vimma's defaults).
 
 **Any Firefox command from a key.** `:firefox <id>` runs one of the window's commands or keys by
 its id (Tab completes them): `:firefox Tools:Downloads`, `:firefox key_search2`. A value that
-starts with `:` in a `[modal.<mode>]` table binds a key to a command line; such bindings are
-listed in `ctrl+b ?` under "Commands":
+starts with `:` in a `[modal.<mode>]` table binds a key to a command line, which can run
+several commands ([The command line](#the-command-line)); such bindings are listed in `ctrl+b ?`
+under "Commands", one row each. A command in it that does not exist is an error when
+`config.toml` loads, and a count typed before the key is ignored:
 
 ```toml
 [modal.normal]
 "<C-S-y>" = ":firefox Tools:Downloads"
+"<C-p>" = ":wsnext | tabrename WS-Browse | tabline"
 ```
 
 #### On macOS the alt keys are cmd keys
@@ -2514,7 +2520,7 @@ workspace: `:b work` searches your tabs for `work`.
 |                  | `:wsmove work` / `:wsmove 2`     | Move the current tab to another workspace, by name or number.       |
 | `ctrl+b shift+p` | `:private`, `:priv`              | Go to the [private workspace](#private-workspace); again goes back. |
 |                  | `:private close`                 | Close the private workspace and discard its data, after `y/N`.      |
-| `ctrl+b t`       | `:tmp`, `:tmp vsplit`            | A tab in a new [temporary container](#temporary-containers).        |
+| `ctrl+b t`       | `:tmp pane`; `:tmp` for a tab    | A pane in a new [temporary container](#temporary-containers).       |
 
 - The keys open the command line with the command typed for you (`ctrl+b shift+w` with the
   current name to edit).
@@ -6430,12 +6436,18 @@ history and the address bar's suggestions. For nothing on disk, use the
 
 | Keys       | Command                      | What it does                                                                 |
 | ---------- | ---------------------------- | ---------------------------------------------------------------------------- |
-| `ctrl+b t` | `:tmp`, `:temporary`         | A new tab in a new temporary container, in this workspace.                   |
+| `ctrl+b t` | `:tmp pane`                  | A new pane in a new temporary container, placed as `ctrl+b enter` places it. |
+|            | `:tmp`, `:temporary`         | A new tab in a new temporary container, in this workspace.                   |
 |            | `:tmp <url or search>`       | That page in a new temporary container.                                      |
 |            | `:tmp vsplit` / `:tmp split` | Split the pane right / down, with the new pane in a new temporary container. |
 
-- **Each `:tmp` makes a new container.** Two temporary tabs do not share cookies, so two
-  `:tmp vsplit` give you two separate sign-ins side by side.
+`ctrl+b t` puts the temporary session beside the page you are signed in to: like
+`ctrl+b enter`, it splits the focused pane along its longer side (to the right with
+`[panes] layout = "manual"`), also from a tab shown alone, and says so when `[panes] max` is
+reached.
+
+- **Each `ctrl+b t` or `:tmp` makes a new container.** Two temporary tabs do not share
+  cookies, so two `ctrl+b t` give you two separate sign-ins side by side.
 - **Pop-ups join it.** A tab or pop-up the page opens (a link that opens a new tab, a sign-in
   window, `F`, a middle click) is in the same temporary container, so a sign-in pop-up works.
   A tab you open yourself (`ctrl+t`, `ctrl+b c`, `t`, `:tabnew`, `P`) is the workspace's.
@@ -6451,9 +6463,12 @@ history and the address bar's suggestions. For nothing on disk, use the
   there: agents work only with the agent workspace's own tabs and never see a temporary one, and
   the private workspace is discarded when it closes already. Links from other apps never open in
   a temporary container. `vimma-ctl state` marks temporary tabs with `"temporary": true`.
-- **Your key.** `ctrl+b t` is `temporary_tab` in `[keys]`; bind it to another key, or to `[]` to
-  free `ctrl+b t`. A `config.toml` that already binds `prefix+t` keeps its binding, with a
-  warning, and `temporary_tab` has no key until you bind one ([A default's key](#configtoml)).
+- **Your key.** `ctrl+b t` is `temporary_pane` in `[keys]`; bind it to another key, or to `[]`
+  to free `ctrl+b t`. `temporary_tab` (`:tmp`) has no key until you bind one. To get the tab
+  back on `ctrl+b t`, bind both: `temporary_tab = ["prefix+t"]` and `temporary_pane = []` (or
+  another key for it). A `config.toml` that binds `prefix+t` to something else keeps its
+  binding, with a warning that `temporary_pane` has no key until you bind one
+  ([A default's key](#configtoml)).
 
 ### Private workspace
 
@@ -7432,6 +7447,27 @@ type reaches the page, and `ctrl+b` sequences still work.
   key; bound to one in `config.toml`, a count picks the place: `3` and the key is `:tabmove 3`.
 - An argument is the rest of the line, as typed. Quotes are removed only when one pair wraps all
   of it: `:tabrename "my  tab"`. `:drop` takes up to two arguments, each a word or text in quotes.
+- **Several commands on one line.** A `|` with a space on each side separates commands, as Vim's
+  bar does: `:wsnext | tabrename WS-Browse | tabline` goes to the next workspace, names its tab
+  and shows the tab line, in that order. A bar inside a word is left alone, so a URL such as
+  `example.com/?q=a|b` or `:grep a|b` needs nothing special; for a bar with spaces around it in
+  an argument, write `\|` (`:tabnew a \| b` searches for `a | b`). Quotes do not hide a spaced
+  bar. The whole line is checked first, so a typo in the third command runs none of them. A line
+  holds at most 16 commands. `Tab` completes the command after the last bar, and the line goes
+  into the history once, as typed.
+- **What ends a chain.** A command that fails ends it, and one notice says which command failed,
+  why, and how many did not run (`:workspace: no workspace "mail"; 2 commands not run`). A command
+  that asks something ends it too: one that opens the command line, a prompt, a picker or a `y/N`
+  question leaves that open for you and says `:wsdelete asks; 2 commands not run`. A chain never
+  answers a question. `:restart`, `:bookmark`, `:bookmarks`, `:bookmarkopen`, `:bookmarktab`,
+  `:drop` with a bookmark's title, `:addon`, `:addoncommands`, `:login`, `:api`, `:agent` and
+  `:firefox` may ask only once something has loaded, so they always end a chain; put them last.
+  Hints, `/`, printing and saving the page end it as well.
+- **A chain does not wait for a page.** Each command runs when the one before it has returned:
+  after `:open example.com` or `:tabnew example.com` the next command runs once the page is
+  opened, in its tab, but before it has loaded.
+- **Commands of your own.** A name in `[commands]` runs its line, typed or from a key
+  ([Named commands](#named-commands)).
 
 The table lists the main commands; the completion list shows every one, and the other sections
 give the rest.
@@ -7600,6 +7636,40 @@ One plain file holds your settings and keys; every key, the prefix and the leade
   suggestion, and so are malformed keys for a known action, an unknown mode in `[unbind]`, an unknown colour
   in `[theme.colors]`, an unknown key in a `[[routes]]` rule, and a value only a newer version
   accepts.
+
+### Named commands
+
+`[commands]` gives a command line a name of your own, so the same chain can sit on several keys
+or modes and be typed by name:
+
+```toml
+[commands]
+browse = "wsnext | tabrename WS-Browse | tabline"
+
+[modal.normal]
+"<C-p>" = ":browse"
+```
+
+`:browse` then runs the three commands on the command line, from `ctrl+p`, and as one command of
+a longer line (`:tabline | browse`). It completes with `Tab`, with its line beside it, and
+shortens as a built-in command does (`:brow`), except that a built-in command's short forms
+come first: `:bo` stays `:bookmark` even with a name `bookmine` of yours. Only a name typed in
+full, such as one you called `bo`, takes a short form's place; `:bookmark` itself is always
+Vimma's.
+
+- **Names** are 1 to 32 characters: a lower-case letter, then lower-case letters, digits and `_`.
+- **Vimma's names are taken.** A name that is one of Vimma's commands, their short names
+  (`quit`) or an action's name is an error that says which, so your file never changes what a
+  built-in command typed in full does. If a newer Vimma adds a command or action with your name,
+  the error at the next start says which name to change; as with any mistake in the file, the
+  whole file waits for the fix, and until then the defaults apply, so rename it before you
+  restart if the status bar names it after an update.
+- **No arguments.** `:browse x` is the error `:browse takes no argument`.
+- **One level.** A line may not run another of your names, so a name can neither loop nor nest;
+  the whole line is checked when `config.toml` loads, as a `:` key's line is.
+- **16 commands at most.** A name's line, and any line or key that uses names, runs at most 16
+  commands in all, a name counting as the commands it runs.
+- A reload of `config.toml` replaces the names; a file with a mistake keeps the ones last loaded.
 
 ### Search engines
 
@@ -7782,9 +7852,16 @@ Except for the AppImage and such a tarball, it installs nothing; it tells you.
   says on its heading when it fixes security issues. `j`, `k` and the other scroll keys move the
   page, link hints follow its links to the project's releases and issues on GitHub, and the key
   that closes a tab closes it. Run in the agent workspace, it opens the page in the workspace
-  you came from; in a private window the page groups nothing and records nothing. A short
-  message after an update that points to `:whatsnew` comes later, once releases come at most
-  once a week.
+  you came from; in a private window the page groups nothing and records nothing.
+- **After an update**, the first start of the new version says so once in the notice area above
+  the status bar, for example `Vimma 0.3.1 · :whatsnew shows what changed`, or
+  `… in 4 releases` when you skipped some. It takes no focus and no keys, waits while a private
+  window or the agent workspace is in front, and `:messages` keeps it. It shows only when the
+  releases since the one you last ran have changes written for users, never on a new profile,
+  and never in a build run from its source tree. To turn it off, set `release_notes = false`
+  under `[updates]` in [config.toml](#configtoml); `:whatsnew` keeps working whatever it says.
+  A file that still sets `whats_new`, the older name of the key, keeps working too, with a
+  warning that names `release_notes`.
 - **The commands, by install:** each download fails on an HTTP error and goes over https only,
   and is checked against the SHA-512 the signed file gives for it (`sha512sum -c`) before
   anything is installed or replaced, so a file changed on the release page stops the command.
