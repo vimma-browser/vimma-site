@@ -84,6 +84,9 @@ What works today. Each line links to the section that explains it.
   [config.toml](#configtoml), which applies on save. Firefox's own shortcuts are Vimma bindings
   too ([Firefox's own shortcuts](#firefoxs-own-shortcuts)), and `ctrl+b ?` lists every binding,
   searchable.
+- **[Several files](#several-files):** `config.toml` can import other files with one `import`
+  line, so one set of dotfiles serves several machines and a private part stays out of a public
+  repository.
 - **[Search engines](#search-engines)** and `@aliases` from `config.toml`, such as `@gh vimma`.
 - **[Bookmarks in a file](#bookmarks-in-a-file):** each workspace's bookmarks in
   `bookmarks.toml` beside `config.toml`, mirrored into Firefox's bookmarks and reloaded on save.
@@ -111,9 +114,9 @@ What works today. Each line links to the section that explains it.
   - A short message announces each new version once. A security release asks once per session
     whether to show the update command and, once it is in place, whether to restart; `:restart`
     restarts into it.
-  - After an update, one line says once that Vimma is a new version and points to
-    [`:whatsnew`](#updates), which shows what changed in the newest releases, from notes built
-    into Vimma, with the ones since you last looked first.
+  - After an update that changes what you see, Vimma opens its release notes once in a new tab,
+    with the releases since you last looked first, from notes built into Vimma; closing the tab
+    returns to where you were, and [`:whatsnew`](#updates) opens the notes at any time.
 
 **Agents and scripts**
 
@@ -1112,7 +1115,9 @@ a new tab and switches to it, and the page you came from stays open behind it, s
 brings you back. Caps Lock counts as `Shift`. While the labels are up, the status bar shows both
 choices with a label you can type, such as `sd background · sD go there`. A label ending in a digit
 or punctuation (possible with a custom `hint_chars`) has no upper case and always opens in the
-background.
+background. `gF` opens web and file links (`http:`, `https:`, `file:`) that the page itself could
+open. On any other link, such as a page's script link or a link to a place in a browser page, it
+opens nothing and the status bar says so; follow that link with `f` instead.
 
 For hints that always switch to the new tab, whatever the case typed, bind the action
 `follow_link_new_tab_fg` (`hint.follow_new_tab_fg`), which has no key by default:
@@ -1960,7 +1965,7 @@ keys. A `[panel]` after a key means it works only in that mode.
 | `r`, `F5`, `ctrl+r`                                                                     | Reloads the page (in a split, the focused pane's); `r` in normal mode, Firefox's `F5` and `ctrl+r` everywhere. In insert mode `H`, `L` and `r` are typed into the field. `ctrl+F5` / `ctrl+shift+r` reload bypassing the cache.                                                                                                                                                                                                                                                                                                                                          |
 | `i`                                                                                     | Normal mode: focus the text field you were last in (else the first) and enter insert mode.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `gi`                                                                                    | Normal mode: focus the first visible text field, insert mode; `3gi` the third (or the last). With none, it says so and stays normal.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `ctrl+n` / `ctrl+p`, `ctrl+j` / `ctrl+k`                                                | Insert mode: down / up an open suggestion list (a page's, Firefox's own for a form field, the address bar's results). With none open, `ctrl+j` is `Enter` ([Normal and insert mode](#normal-and-insert-mode)).                                                                                                                                                                                                                                                                                                                                                           |
+| `ctrl+n` / `ctrl+p`, `ctrl+j` / `ctrl+k`                                                | Insert mode: down / up an open suggestion list (a page's, Firefox's own for a form field, the address bar's results). With none open, `ctrl+j` is `Enter` ([Normal and insert mode](#normal-and-insert-mode)). On the `:` line `ctrl+n` / `ctrl+p` move as `Down` / `Up` ([The command line](#the-command-line)).                                                                                                                                                                                                                                                        |
 | `yy`                                                                                    | Normal mode: copies the page's URL (in a split, the focused pane's); the notice shows it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `p` / `P`                                                                               | Normal mode: opens the clipboard here / in a new tab, as `:open` / `:tabnew`: a URL loads, other text is searched. No `javascript:`, `data:`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `gu` / `gU`                                                                             | Normal mode: up one level in the URL / to the site's root, without query and hash; `2gu` goes up two. At the top it says so.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -1974,6 +1979,7 @@ keys. A `[panel]` after a key means it works only in that mode.
 | `Esc`                                                                                   | Insert mode: leave the text field, back to normal mode. In normal mode the page gets `Esc` first; if it leaves it alone, `Esc` stops a page that is still loading, as Firefox's does.                                                                                                                                                                                                                                                                                                                                                                                    |
 | `ctrl+b ?`                                                                              | Opens the bindings overlay over any page, including `about:preferences` and the PDF viewer. Press it again to close.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `/` (in the overlay)                                                                    | Filters the list as you type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `j` / `k`, `ctrl+d` / `ctrl+u`, `gg` / `G` (overlay)                                    | Scroll the list a line, a page, or to the top or bottom; `space`, the arrow, page, `Home` and `End` keys work too. In the filter, `j` and `k` are letters.                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `Esc` or `q` (overlay)                                                                  | Closes the overlay. Focus returns to where it was.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `ctrl+b c`, `ctrl+t`, `t`                                                               | Opens a new tab (the start page, address bar focused).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `ctrl+b shift+c`                                                                        | Opens a new window. `ctrl+n` does not ([Firefox's keys are Vimma bindings](#firefoxs-keys-are-vimma-bindings)).                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -2019,8 +2025,9 @@ In every picker (tab search, live grep, the workspace, split, downloads, add-on,
 site permission and `:api` lists, and the agent chat's model picker and conversation list),
 `ctrl+n` or `ctrl+j` moves the selection down and `ctrl+p` or `ctrl+k` moves it up, as the arrow
 keys do. They also work while you type a filter, where plain `j` and `k` are text. The command
-line's completion list is not a picker: `Tab`, `shift+Tab` and the arrow keys move in it, and
-`ctrl+j` runs the line as `Enter` does, as in Vim ([The command line](#the-command-line)).
+line's completion list is not a picker: `Tab`, `shift+Tab`, the arrow keys, `ctrl+n` and
+`ctrl+p` move in it, and `ctrl+j` runs the line as `Enter` does, as in Vim
+([The command line](#the-command-line)).
 
 Clicking into a pane focuses it, as `ctrl+b h/j/k/l` would. So does selecting a pane's tab any
 other way (tab search, `ctrl+tab`, `alt+1..9`): the status bar's `pane n/m` and the
@@ -6087,6 +6094,7 @@ highlighted and its number coloured; a tab playing sound shows `♪`, one from a
 
 A new tab (`ctrl+t`, `ctrl+b c` or the `+` button) closes the panel and you type in its
 address bar, as does a click into the address bar; the bookmarks panel does the same.
+A click into the page closes either panel too, so what you type goes to the field you clicked.
 
 A window with workspaces has no pinned tabs: they are unpinned at once
 ([Managing workspaces](#managing-workspaces)). A private window keeps them: the panel lists them,
@@ -7402,14 +7410,18 @@ and press `Enter`; `Esc` closes it and puts focus back on the page. While it is 
 type reaches the page, and `ctrl+b` sequences still work.
 
 - **Completion.** A list of matching commands and actions, with what each does, follows what you
-  type. `Tab` puts the next match on the line, `shift+Tab` the previous; both wrap around.
-  `Down` does the same once you have typed something: it selects the first match, then `Down` /
-  `Up` move through the list. Past either end the arrows go back to what you typed, and one more
-  `Up` or `Down` goes on to the last or the first match, as in Vim. Typing more narrows the list. Matching also takes letters in order (`scd` finds `scroll_down`).
-- **History.** `Up` / `Down` walk the lines you ran before, newest first. With text typed, `Up`
-  recalls only lines that start with it, as in Vim, and `Down` then walks back towards your text.
-  On an empty line, or when nothing matches, `Down` stays in history. History lasts until Vimma
-  quits; a private window keeps its own, forgotten when it closes.
+  type. `Tab` puts the next match on the line, `shift+Tab` the previous; both wrap around. `Down`
+  does the same once you have typed something: it selects the first match, then `Down` / `Up` move
+  through the list. Past either end the arrows go back to what you typed, and one more `Up` or
+  `Down` goes on to the last or the first match, as in Vim. `ctrl+n` and `ctrl+p` are `Down` and
+  `Up` here, as on Vim's command line, so the keys that move a page's suggestion list move this one
+  too. On the line they come before a `[keys]` binding of yours on the same chord; to run another
+  action there, bind the chord under `[modal.command]` in `config.toml` (`"<C-p>" = "page.print"`).
+  Typing more narrows the list. Matching also takes letters in order (`scd` finds `scroll_down`).
+- **History.** `Up` / `Down` (and `ctrl+p` / `ctrl+n`) walk the lines you ran before, newest first.
+  With text typed, `Up` recalls only lines that start with it, as in Vim, and `Down` then walks back
+  towards your text. On an empty line, or when nothing matches, `Down` stays in history. History
+  lasts until Vimma quits; a private window keeps its own, forgotten when it closes.
 - `:open @` and `Tab` lists the search aliases (`@gh`, `@google`, …) with the engine each one
   searches; the chosen one ends in a space, ready for the words.
 - `:open` and `:tabnew` refuse `javascript:` and `data:` URLs (also behind `view-source:`), with a
@@ -7542,8 +7554,10 @@ Refresh for the current state. It is an ordinary page, so `j` / `k` scroll it.
 - **Modes and keys:** each window's mode, and the last 20 keys Vimma saw with what each did
   (`j → scroll.down`, `pass` when the key went to the page). Letters typed into a text field or
   the command line show as `·`, so nothing you type is kept.
-- **Config:** the `config.toml` path, whether it was read, every error with its
-  line, and the full binding table with the keys your file changes marked `*`.
+- **Config:** the `config.toml` path, whether it was read, every error with its file and
+  line, the files `config.toml` imports in the order they merge, each with its path and state
+  (read, optional and absent, or why it was not read), and the full binding table with the keys
+  your file changes marked `*`.
 - **Theme:** the colour source (`built in`, or `Omarchy`), the theme's name (the Omarchy
   theme's, or the built-in palette's, e.g. `vimma (built in)`), its appearance (`system`,
   `dark` or `light`, where that comes from and how to change it), and on Omarchy the theme
@@ -7564,7 +7578,8 @@ Refresh for the current state. It is an ordinary page, so `j` / `k` scroll it.
 
 **Copy redacted report** (or `:bug`) copies all of that as text, without the binding table's
 defaults, with every URL replaced by `<url>` and your home directory by `~`. It never contains
-page titles or addresses. Read it before you paste it in a public issue: your user name can still
+page titles or addresses, and names a file `config.toml` imports by its name alone. Read it
+before you paste it in a public issue: your user name can still
 be in a path outside your home or in a workspace name
 ([what it redacts and its limits](security/22-bug-report.md)).
 
@@ -7636,6 +7651,94 @@ One plain file holds your settings and keys; every key, the prefix and the leade
   suggestion, and so are malformed keys for a known action, an unknown mode in `[unbind]`, an unknown colour
   in `[theme.colors]`, an unknown key in a `[[routes]]` rule, and a value only a newer version
   accepts.
+
+### Several files
+
+`config.toml` can name other TOML files with an `import` line, and Vimma reads them as parts of
+the same config. Shared keys and settings can live in one file while each machine keeps its own
+keys, workspaces or agent settings in another, and a file with intranet host names can stay out
+of the repository you publish:
+
+```toml
+import = ["keys.toml", "~/dotfiles/vimma/work.toml", "?local.toml"]
+
+[scroll]
+step = 5
+```
+
+- **The line** comes first in the file, before the first `[table]`, as TOML requires of a
+  top-level key. Written under a table it is an error that says so, and a near miss such as
+  `imports` or `Import` is an error too, never a skipped key, so a typo never leaves a file
+  unread.
+- **Paths** start with `/`, `~/`, `$HOME` or `$XDG_CONFIG_HOME`, or are relative to the file that
+  holds the line (to its path as you named it, so a folder of links made by `stow` finds its
+  neighbours). A file may be anywhere you can read, and an imported file may import more.
+- **Optional files** start with `?`: `?local.toml` is left out without a word when it does not
+  exist. Any other file must exist; a missing one is an error, because it may hold a setting that
+  tightens something.
+- **Order:** a file's imports are read in the order listed, each with its own imports first, and
+  then the file itself, so `config.toml` comes last and has the last word. A later file wins over
+  an earlier one.
+- **Merging:** tables merge key by key, so a later `[scroll] step = 5` leaves the other `[scroll]`
+  keys as they were. Any other value, a list included, replaces the earlier one whole: a later
+  `new_tab = ["ctrl+t"]` leaves `new_tab` with that one key. A key bound in two files goes to the
+  later file's action, and the earlier action keeps its other keys; within one file, one key on
+  two actions stays an error.
+- **Merged first, then checked:** the files are merged before anything is checked, so a value
+  `config.toml` sets replaces an imported file's value before it is judged. An imported file's
+  mistake that `config.toml` overrides is therefore never shown; it shows once the line in
+  `config.toml` goes.
+- **A file named twice** takes part once, at its first place in the order, and the later line
+  gets a warning (`common.toml is already imported; skipped`). To make a shared file win over
+  another, name it later and only once.
+- **Limits:** at most 16 imported files, each a regular file of UTF-8 text, and 1 MiB for all of
+  them with `config.toml`. A file that imports itself, directly or through others, is an error
+  that names the chain (`import cycle: config.toml → a.toml → config.toml`).
+- **Not in an imported file:** `[[routes]]`, `[routing]` and `[bookmarks.<name>]` tables, because
+  Vimma writes those itself; each is an error that names where it belongs (`config.toml`, or
+  `routes.toml` and `bookmarks.toml`). The `[bookmarks]` settings themselves are allowed.
+- **Saving any file** applies the change within 2 seconds, as for `config.toml`, and `:source`
+  reads them all at once. `:source other.toml` applies that file with its own imports, relative to
+  its folder, and nothing of `config.toml`.
+- **Mistakes:** an error in any file keeps the whole config in force, as for one file: Vimma
+  never applies some files without the others. The status bar names the file and line
+  (`keys.toml:12: keys.new_tabb: unknown action "new_tabb"`), and [about:vimma](#aboutvimma) lists
+  every file with its path and state.
+
+Two layouts work well for several machines:
+
+- A small `config.toml` on each machine that imports the shared file and then sets that
+  machine's own values, which win because `config.toml` comes last.
+- A shared `config.toml` that imports `?local.toml`, where each machine adds the keys the shared
+  file leaves unset.
+
+**What Vimma writes where.** Vimma writes the files it always has, never an imported file and
+never an `import` line. The setup's steps, the built-in agent's setup, `:siteunbind --save` and
+`:sitebind --delete` write `config.toml`; `:route add` writes `routes.toml` or `config.toml`; and
+the bookmarks write-back writes `bookmarks.toml` or `config.toml`'s inline tables. Each judges
+the merged config, so a value written to `config.toml` is in force afterwards. Two cases write
+nothing and give the lines to change by hand:
+
+- A new model provider when `[[agent.providers]]` comes from an imported file:
+  `[[agent.providers]] is in ~/dotfiles/vimma/agent.toml; nothing written; add there by hand: …`.
+  Writing the list to `config.toml` would replace the imported list whole.
+- A change to a site's `unbind` list when `[sites."<host>"] unbind` comes from an imported file:
+  `[sites."example.com"] unbind is in ~/dotfiles/vimma/keys.toml; nothing written; change it there
+by hand: …`.
+
+A write right after you edit the `import` line, before Vimma has read the files it now names, is
+refused with `the files config.toml imports changed since the last read; try again`; the next
+check reads them within 2 seconds.
+
+**Importing someone else's file.** An imported file can set anything `config.toml` can, `[mcp]`,
+`[agent]`, `[passwords]`, `[updates]` and `[bookmarks] bookmarklets` included. Read a file from
+another person's repository before you name it, as you would before pasting it into
+`config.toml`. Vimma runs nothing in it, and checks it as it checks `config.toml`.
+
+**Older Vimma versions** skip the `import` line with a warning and apply the rest of
+`config.toml`, so settings held only in an imported file do not apply there. While some machines
+run a version without imports, keep `[updates] check = false` and other restrictions in
+`config.toml` itself.
 
 ### Named commands
 
@@ -7853,13 +7956,17 @@ Except for the AppImage and such a tarball, it installs nothing; it tells you.
   page, link hints follow its links to the project's releases and issues on GitHub, and the key
   that closes a tab closes it. Run in the agent workspace, it opens the page in the workspace
   you came from; in a private window the page groups nothing and records nothing.
-- **After an update**, the first start of the new version says so once in the notice area above
-  the status bar, for example `Vimma 0.3.1 · :whatsnew shows what changed`, or
-  `… in 4 releases` when you skipped some. It takes no focus and no keys, waits while a private
-  window or the agent workspace is in front, and `:messages` keeps it. It shows only when the
-  releases since the one you last ran have changes written for users, never on a new profile,
-  and never in a build run from its source tree. To turn it off, set `release_notes = false`
-  under `[updates]` in [config.toml](#configtoml); `:whatsnew` keeps working whatever it says.
+- **After an update**, the first start of the new version opens the same page once, as the last
+  tab of the workspace you are in, and selects it; your other tabs keep their order. Closing it
+  straight away (`x` in normal mode) returns to the tab you were on. If the page is
+  already open there, that tab is selected instead, and when the first-run setup is the tab in
+  front, the page opens behind it without taking the selection. It opens only when the releases
+  since the one you last ran have changes written for users, never on a new profile, and never
+  in a build run from its source tree. It waits, and opens when that ends, while no Vimma window
+  is in front, while the window in front is a private window or a popup, shows the agent
+  workspace, or has a page in full screen. Once opened, it does not open again for that version.
+  To stop it, set `release_notes = false` under `[updates]` in [config.toml](#configtoml), as the
+  first line of the page says; `:whatsnew` keeps working whatever it says.
   A file that still sets `whats_new`, the older name of the key, keeps working too, with a
   warning that names `release_notes`.
 - **The commands, by install:** each download fails on an HTTP error and goes over https only,
