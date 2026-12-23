@@ -32,6 +32,10 @@
 
 <p>Without a repository, the <a href="https://github.com/vimma-browser/vimma/releases/latest">latest release</a> has an AppImage and a tarball, which update themselves, and a <code>.deb</code> and an <code>.rpm</code>. Vimma tells you in the status bar when a newer release is out, and <code>:update</code> shows the command to install it. <a href="#installing">Installing</a>, below, explains how to verify a download.</p>
 
+<p>On NixOS, or anywhere else Nix runs on x86_64-linux, install it from Vimma's flake; <code>nix profile upgrade vimma</code> updates it, and the <a href="{{root}}install/#nixos">install page</a> has the configuration routes:</p>
+
+<pre class="code wrap">nix profile add github:vimma-browser/nix#vimma</pre>
+
 <p>On a Mac with Apple Silicon and macOS 15 (Sequoia) or later, install it with Homebrew, or open the release's <code>.dmg</code> and drag Vimma into Applications:</p>
 
 <pre class="code wrap">brew install --cask vimma-browser/tap/vimma</pre>
