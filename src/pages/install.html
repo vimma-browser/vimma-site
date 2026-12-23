@@ -1,4 +1,4 @@
-<!--{"title": "Install Vimma · Linux x86_64, Arch Linux and macOS", "short": "install", "out": "install/", "description": "Install Vimma on Linux x86_64 from its signed pacman, apt, dnf and zypper repositories, so it updates with your system, or as an AppImage, tarball, .deb or .rpm from the latest release. On a Mac with Apple Silicon: Homebrew or a .dmg. Or build it from source."}-->
+<!--{"title": "Install Vimma · Linux x86_64, Arch Linux, NixOS and macOS", "short": "install", "out": "install/", "description": "Install Vimma on Linux x86_64 from its signed pacman, apt, dnf and zypper repositories, so it updates with your system, or as an AppImage, tarball, .deb or .rpm from the latest release, or on NixOS from a Nix flake. On a Mac with Apple Silicon: Homebrew or a .dmg. Or build it from source."}-->
 <p class="eyebrow">Vimma {{version}} · Linux x86_64 · macOS</p>
 <h1>Install</h1>
 <p>Vimma <code>{{version}}</code>, on Firefox {{firefox}}, is released for <strong>Linux x86_64</strong> and for <strong>macOS 15 (Sequoia) or later on Apple Silicon</strong> (M1 or later). There is no build for Intel Macs or Windows.</p>
@@ -87,6 +87,15 @@
 </div>
 </details>
 
+<h2 id="nixos">NixOS and Nix</h2>
+<p>A Nix flake, <a href="https://github.com/vimma-browser/nix">vimma-browser/nix</a>, installs the same signed release, repackaged for the Nix store, on x86_64-linux. Each release reaches it a few minutes after it is published. Into your user profile:</p>
+<div class="cmdbox">
+  <pre class="code wrap" id="nix-cmd"><span class="p">$ </span>nix profile add github:vimma-browser/nix#vimma</pre>
+  <button type="button" class="copy" data-copy="nix-cmd" aria-live="polite" data-js-only hidden>copy</button>
+</div>
+<p>On Nix before 2.30, the command is <code>nix profile install</code>. In a NixOS or Home Manager configuration, add the flake as an input, <code>inputs.vimma.url = "github:vimma-browser/nix";</code> (with <code>inputs.vimma.inputs.nixpkgs.follows = "nixpkgs";</code> to use your own nixpkgs), then put <code>inputs.vimma.packages.x86_64-linux.vimma</code> in <code>environment.systemPackages</code> or <code>home.packages</code>, or apply <code>inputs.vimma.overlays.default</code> and use <code>pkgs.vimma</code>. Without flakes, import its <code>default.nix</code> with your <code>pkgs</code>: <code>(import (fetchTarball "https://github.com/vimma-browser/nix/archive/main.tar.gz") { inherit pkgs; })</code>.</p>
+<p>Each puts <code>vimma</code>, <code>vimma-ctl</code> and <code>vimma-open</code> on your <code>PATH</code> and Vimma in your application menu, and every update keeps your profile. <code>nix profile upgrade vimma</code> updates a profile install; in a configuration, update the flake input or channel and rebuild. Then quit Vimma and start it again: <code>:restart</code> brings back the version already running. The guide's <a href="https://github.com/vimma-browser/vimma/blob/main/docs/guide.md#nixos-and-nix">NixOS and Nix</a> section covers pinning, rollbacks and checking the package.</p>
+
 <h2 id="macos">macOS</h2>
 {{dmg_note}}
 <p>For Macs with Apple Silicon, on macOS 15 (Sequoia) or later; Homebrew refuses the cask on an older macOS. With <a href="https://brew.sh/">Homebrew</a>, install the cask from Vimma's own tap:</p>
@@ -136,6 +145,7 @@
 
 <h2 id="updating">Updates</h2>
 <p>Since 0.1.2, Vimma checks for a new release every 12 hours, or at once with <code>:update</code>. When one is out, the status bar shows <code>⇡</code> and its version (in red for a security release), and <code>:update</code> shows the command for how you installed Vimma; each update file is checked with SHA-512. From a package repository, updates come with your system upgrade: <code>sudo pacman -Syu</code> (on Omarchy, <code>omarchy update</code>), <code>sudo apt update &amp;&amp; sudo apt upgrade</code>, <code>sudo dnf upgrade</code> or <code>sudo zypper up</code>. The AppImage and the tarball update themselves: the AppImage replaces its own file with the new release, the tarball installs it through Firefox's updater, and either runs the new version from the next start. A <code>.deb</code> or <code>.rpm</code> installed from a file, or a package built with <code>makepkg</code>, only tells you: install the newer release the same way, or add the repository for your distribution above. A 0.1.1 install has no update check, so update it by hand once.</p>
+<p>On NixOS and Nix, run <code>nix profile upgrade vimma</code>, or update the flake input or channel that provides Vimma and rebuild, then quit Vimma and start it again.</p>
 <p>On a Mac, the notice and <code>:update</code> work the same way: run <code>brew upgrade --cask vimma</code>, or install the newer <code>.dmg</code> over the old one.</p>
 
 <p>Next: <a href="{{root}}docs/#what-you-see">what you see first</a> and <a href="{{root}}docs/#first-five-minutes">your first five minutes</a>, then the rest of the <a href="{{root}}docs/">docs</a>.</p>
