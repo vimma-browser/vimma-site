@@ -25,7 +25,8 @@ export interface KeysOptions {
   level?: number;
   /** Prefix for heading ids. */
   idPrefix?: string;
-  /** Adds the data attributes the keys page's filter uses. */
+  /** Marks the sections for the keys page's filter, which reads each row's own cells (site.ts,
+   * rowSearch) rather than a copy of them, a fifth of the page's weight when rows carried one. */
   filterable?: boolean;
 }
 
@@ -36,20 +37,11 @@ export function keysTables(sections: readonly Section[], opts: KeysOptions = {})
       const id = `${idPrefix}${slug(s.title)}`;
       const rows = s.rows
         .map((r) => {
-          const search = [
-            s.title,
-            r.action,
-            r.name,
-            r.name.replace(/_/g, " "),
-            ...r.bindings.map((b) => `${b.keys} ${b.mode ?? ""}`),
-          ]
-            .join(" ")
-            .toLowerCase();
           const keys = r.bindings.length
             ? r.bindings.map(bindingHtml).join("")
             : '<span class="nokey">no default key</span>';
           return (
-            (filterable ? `<tr data-search="${escapeHtml(search)}">` : "<tr>") +
+            "<tr>" +
             `<td>${escapeHtml(r.action)}</td>` +
             `<td><span class="bindings">${keys}</span></td>` +
             `<td><code class="name">${escapeHtml(r.name)}</code></td></tr>`
