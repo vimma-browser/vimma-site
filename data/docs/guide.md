@@ -48,17 +48,26 @@ What works today. Each line links to the section that explains it.
   `a`, `s`), two pages side by side, the outline beside the page with `Tab` and a filter, marks,
   presentation with `:present`, and `page 3/12` with the match count in the status bar. The
   viewer follows your theme, and Vimma's own keys keep their meaning there.
+- **[Local text files](#local-text-files):** a local `config.toml`, `compose.yaml`, `.mts`
+  module and other text formats open in the tab as text, where hints, find and copy mode work,
+  instead of offering to save themselves (Linux); `:viewsource path` shows any other local file
+  as text.
 
 **In the window, tmux-style keys after the prefix `ctrl+b`**
 
 - **Tabs** ([keys](#keys)): after the prefix, `c` opens one, `n`/`p` and `1..9` move
-  between them, and `;` goes back to the tab you used before.
+  between them, a split [counted as one stop](#a-split-as-one-stop-views), and `;` goes back to
+  the tab you used before. A new tab opens at the end, or
+  [right after or before the current one](#where-a-new-tab-opens).
   [Tab search and tab rename](#tab-search-and-tab-rename) find a tab in any workspace, close
   it from the list (`ctrl+x`), and give it a name of your own.
   [`:drop`](#a-key-for-a-site) bound to a key goes to the tab that shows a site or a bookmark,
   wherever it is, or opens it.
   A [bookmark folder](#bookmarks) opens as a set of tabs with one key
-  (`:bookmarkfoldertabs reading`), the pages you already have open left as they are.
+  (`:bookmarkfoldertabs reading`), the pages you already have open left as they are, here or in
+  a workspace of its own (`:bookmarkfoldertabs reading +`); in the bookmarks panel, `space` marks
+  bookmarks and folders to open together
+  ([sets of pages without tab groups](#sets-of-pages-without-tab-groups)).
 - **Split panes:** up to 8, also after the prefix (`v`, `-`, `h/j/k/l`, `z` zoom, `shift+z` zoom
   the next pane, `!` out of the split, swap, resize), in tiling
   [layouts](#layouts) (`enter` dwindle, `space` cycles tmux's presets). A workspace keeps
@@ -992,9 +1001,9 @@ own, opens it.
 | 3   | Type, and get unstuck           | `gi` or `f` into a field, `esc` back to normal mode, the mode in the status bar                                               |
 | 4   | Go somewhere                    | the address bar (`I`, `ctrl+l`; `cmd+l` on macOS) and one `esc` back, the command line (`:`, `tab`, `:open`), then `:tutor 5` |
 | 5   | The prefix, and every other key | `ctrl+b ?` for the key list, `/` to filter it, `q` or `esc` to close it                                                       |
-| 6   | Tabs, as tmux windows           | `ctrl+b c`, `ctrl+b p`, `ctrl+b n`, `ctrl+b 1` to `9`, `ctrl+b shift+x`                                                       |
+| 6   | Tabs                            | `ctrl+b c`, `ctrl+b p`, `ctrl+b n`, `ctrl+b 1` to `9`, `ctrl+b shift+x`                                                       |
 | 7   | Panes                           | `ctrl+b enter`, `ctrl+b v`, `ctrl+b -`, `ctrl+b h` `j` `k` `l`, `ctrl+b z`, `ctrl+b space`, `ctrl+b shift+x`, `ctrl+b x`      |
-| 8   | Workspaces, as tmux sessions    | `ctrl+b shift+n`, `ctrl+^`, `ctrl+b )` and `ctrl+b (`, `ctrl+b w`, `:wsdelete`                                                |
+| 8   | Workspaces                      | `ctrl+b shift+n`, `ctrl+^`, `ctrl+b )` and `ctrl+b (`, `ctrl+b w`, `:wsdelete`                                                |
 | 9   | Find                            | `/`, `enter`, `n` and `N`, `esc` to cancel; `?` backwards, `ctrl+b f g` across the workspace's tabs                           |
 | 10  | Copy                            | `yy` for the address, `F` and `y` for a block of text, `v`, a motion, `iw` and `y` for a word                                 |
 | 11  | The side panel and bookmarks    | `ctrl+b b`, `j`, `k`, `enter`, `esc`, `ctrl+b shift+b`; `ctrl+b a` described, never asked for                                 |
@@ -1500,7 +1509,7 @@ Edit menu's Find in Page, and there `Enter` goes to the next match.
   toolbar is hidden) to the status bar. The prompt, titled `Live Grep`, is at the bottom, with
   `matches listed / found` on its right. Results stack above it, the best one next to the prompt
   and marked `>`. Each row shows its window (`w1` is this one), the tab's number (the one
-  `ctrl+b 1..9` uses) and title, its host, `:line:`, and the line with the match highlighted;
+  `alt+1..9` and `{N}gt` use) and title, its host, `:line:`, and the line with the match highlighted;
   a line longer than the row is cut to fit around the match, with some of the text before it. A line is a paragraph, list item, heading or table cell (text after a `<br>`
   or in `pre` text starts a new one), numbered in the page. On the right, `Grep Preview` shows
   the ten lines before and after the selected match, the matched line highlighted and, when it is long, cut around the match; its title
@@ -1712,6 +1721,9 @@ with `F11` keeps it. From the left:
   its text stays readable;
 - the **pending keys**, e.g. `prefix` after `ctrl+b`;
 - the **workspace**: `● 2:work`, its number in workspace order and its name;
+- `view 3/4` while the workspace has a split: the view on screen and how many the workspace has,
+  a split counted once, the number `ctrl+b 3` takes ([views](#a-split-as-one-stop-views)); absent
+  when no key is bound to a view action;
 - `tab 2/5`: the selected tab and how many the workspace shows;
 - in a split, `pane 2/3`: the focused pane and how many there are, and `S2 pane 2/3` when the
   workspace has [several splits](#several-splits), S2 being the one shown; `split 3 hidden`
@@ -1942,7 +1954,7 @@ cancels the download. `y` waits until the OK button is enabled.
 
 The tab line is a row of text at the top of the window that lists the current workspace's
 tabs, as Vim's tabline lists its tab pages, so you see what is open and the number each tab has
-for `alt+4`, `ctrl+b 4` or `4gt` without opening anything. It shows by default once the
+for `alt+4` or `4gt` without opening anything. It shows by default once the
 workspace has two or more tabs, and a window with one tab has no line. Set it in `config.toml`;
 `tabline = "off"` keeps every window without it:
 
@@ -2155,7 +2167,7 @@ colours the link hints and the `VISUAL` badge together.
 | The `NORMAL` badge, focus rings, the focused pane's border, `F`'s outline, the logo's V         | `accent`                                                        |
 | A picker's query, numbers and matched letters; the accent of Firefox's Settings and pages       | `accent`                                                        |
 | Behind the status bar, the tab line, the command line, pickers, the `ctrl+b ?` overlay, notices | `dark_background`                                               |
-| Behind the side panel, the start page and Firefox's own pages                                   | `background`                                                    |
+| Behind the side panel, the start page, Firefox's own pages, and a page until it paints          | `background`                                                    |
 | Text                                                                                            | `foreground`                                                    |
 | Secondary text, such as a sleeping tab or a picker's details                                    | `dark_foreground`                                               |
 | Emphasised text, such as the page title and a selected row                                      | `bright_foreground`                                             |
@@ -2328,61 +2340,62 @@ keys. A `[panel]` after a key means it works only in that mode.
 
 **What works today:**
 
-| Keys                                                                                    | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `j` / `k`, `h` / `l`                                                                    | Normal mode: scroll down / up, left / right by a step, 60 CSS pixels unless `[scroll] step` in [config.toml](#configtoml) sets another. A count repeats: `3j`.                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `d` / `u`, `ctrl+d` / `ctrl+u`                                                          | Normal mode: scroll half a page down / up, as in Vimium and Vim. `ctrl+e` / `ctrl+y` scroll a step down / up, as `j` / `k`. In insert mode the page gets them; in a text field `ctrl+u` deletes to the line's start.                                                                                                                                                                                                                                                                                                                                                     |
-| `gg` / `G`                                                                              | Normal mode: go to the top / bottom of the page.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `H` / `L`, `ctrl+o` / `ctrl+i`, `alt+left` / `alt+right`, `ctrl+[` / `ctrl+]`           | Back / forward in the page's history (in a split, the focused pane's), `ctrl+o` / `ctrl+i` as Vim's jump list. `H`, `L`, `ctrl+o`, `ctrl+i`, `ctrl+[` and `ctrl+]` in normal mode; Firefox's `alt+left` / `alt+right` in every mode, the address bar too. On macOS these two are Firefox's `cmd+left` / `cmd+right` and `cmd+[` / `cmd+]`, in every mode ([On macOS](#on-macos-the-alt-keys-are-cmd-keys)). A count moves that many pages, stopping at the first or last: `3H`.                                                                                          |
-| `r`, `F5`, `ctrl+r`                                                                     | Reloads the page (in a split, the focused pane's); `r` in normal mode, Firefox's `F5` and `ctrl+r` everywhere. In insert mode `H`, `L` and `r` are typed into the field. `ctrl+F5` / `ctrl+shift+r` reload bypassing the cache.                                                                                                                                                                                                                                                                                                                                          |
-| `i`                                                                                     | Normal mode: focus the text field you were last in (else the first) and enter insert mode.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `gi`                                                                                    | Normal mode: focus the first visible text field, insert mode; `3gi` the third (or the last). With none, it says so and stays normal.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `ctrl+n` / `ctrl+p`, `ctrl+j` / `ctrl+k`                                                | Insert mode: down / up an open suggestion list (a page's, Firefox's own for a form field, the address bar's results). With none open, `ctrl+j` is `Enter` ([Normal and insert mode](#normal-and-insert-mode)). On the `:` line `ctrl+n` / `ctrl+p` move as `Down` / `Up` ([The command line](#the-command-line)).                                                                                                                                                                                                                                                        |
-| `yy`                                                                                    | Normal mode: copies the page's URL (in a split, the focused pane's); the notice shows it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `p` / `P`                                                                               | Normal mode: opens the clipboard here / in a new tab, as `:open` / `:tabnew`: a URL loads, other text is searched. No `javascript:`, `data:`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `gu` / `gU`                                                                             | Normal mode: up one level in the URL / to the site's root, without query and hash; `2gu` goes up two. At the top it says so.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `gf`                                                                                    | Normal mode: the page's source in a new tab, as Firefox's `ctrl+u` does. In insert mode `gi`, `yy`, `p`, `P`, `gu`, `gU` and `gf` are typed into the field.                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `I`, `ctrl+l`, `alt+d`                                                                  | Focus the address bar with its text selected (in a split, the focused pane's); closes an open panel first. `I` in normal and copy mode, Firefox's `ctrl+l` and `alt+d` everywhere (`ctrl+l` and `cmd+l` on macOS).                                                                                                                                                                                                                                                                                                                                                       |
-| `f` / `gF`                                                                              | Normal mode: link hints. Type a label to follow it, or, with `gF`, to open the link in a background tab; an upper-case last key (`sD`) switches to the new tab. `Backspace` undoes a key, `Esc` cancels.                                                                                                                                                                                                                                                                                                                                                                 |
-| `F`                                                                                     | Normal mode: element focus ([above](#copying-a-paragraph-element-focus)). Type a label to outline a text block; `y` copies it, `v` selects it in copy mode.                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `/` / `?`                                                                               | Normal mode: find in the page (below). `Enter` stays on the match, `Esc` goes back to where you were.                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `n` / `N`, `ctrl+g` / `ctrl+shift+g`, `F3` / `shift+F3`                                 | Next / previous match of the last search (`?` reverses them), wrapping around the page; `n` / `N` in normal mode. With Firefox's own find bar open, its search.                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `v`, `V`, `ctrl+b [`                                                                    | Normal mode: copy mode ([above](#copy-mode)), with a selection begun (`v`), the caret's line selected (`V`) or only a caret (`ctrl+b [`): `h j k l w b e ge W B E 0 ^ $ { } gg G f t F T ; ,` move, `v V o iw aw ip ap` select, `y Y` copy, `Esc` leaves.                                                                                                                                                                                                                                                                                                                |
-| `Esc`                                                                                   | Insert mode: leave the text field, back to normal mode. In normal mode the page gets `Esc` first; if it leaves it alone, `Esc` stops a page that is still loading, as Firefox's does.                                                                                                                                                                                                                                                                                                                                                                                    |
-| `ctrl+b ?`                                                                              | Opens the bindings overlay over any page, including `about:preferences` and the PDF viewer. Press it again to close.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `/` (in the overlay)                                                                    | Filters the list as you type. When the text is also a key (`p`, `gg`, `ctrl+b c`, `<C-d>`), the rows bound to exactly that key come first, under _Bound to_, with the mode a binding is limited to (`v [visual]`). `key:p` lists only the rows bound to `p`, in every mode; a key's name that is also a word, such as `tab` or `esc`, is looked up as a key only after `key:`.                                                                                                                                                                                           |
-| `j` / `k`, `ctrl+d` / `ctrl+u`, `gg` / `G` (overlay)                                    | Scroll the list a line, a page, or to the top or bottom; `space`, the arrow, page, `Home` and `End` keys work too. In the filter, `j` and `k` are letters.                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `Esc` or `q` (overlay)                                                                  | Closes the overlay. Focus returns to where it was.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `ctrl+b c`, `ctrl+t`, `t`                                                               | Opens a new tab (the start page, address bar focused).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `ctrl+b shift+c`                                                                        | Opens a new window. `ctrl+n` does not ([Firefox's keys are Vimma bindings](#firefoxs-keys-are-vimma-bindings)).                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `ctrl+b n` / `ctrl+b p`, `ctrl+tab` / `ctrl+shift+tab`, `ctrl+pagedown` / `ctrl+pageup` | Next / previous tab, wrapping around at the ends. Hidden tabs are skipped. `gt` / `gT` in normal mode; `3gt` goes to tab 3, and `12gt` to tab 12.                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `ctrl+b 1..9`, `alt+1..8`, `alt+9`                                                      | Tab 1 to 9, counting visible tabs (pinned tabs first); Firefox's `alt+9` is the last tab. On macOS Firefox's `cmd+1..8` and `cmd+9` instead. With fewer tabs than N, nothing happens. Tab 10 and above: `{N}gt` or `:tab N`. `ctrl+shift+pageup` / `ctrl+shift+pagedown` move the tab left / right among them, and `:tabmove N` makes it tab N.                                                                                                                                                                                                                          |
-| `ctrl+b ;`                                                                              | Back to the tab you used before this one in the workspace, as tmux's last-window; again toggles back. A tab opened in the background and not looked at yet does not count. In a split it goes back to the pane you used before (tmux's `prefix ;`). With no other tab the notice says `no previous tab in this workspace`. To have it on `ctrl+b l` as in tmux, set `alternate_tab = ["prefix+l"]`, which takes that key from `focus_pane_right` ([a default's key](#configtoml)).                                                                                       |
-| `next_view` / `previous_view`, `select_view_1..9` (no default key)                      | Next / previous view, or view 1 to 9: a tab shown alone or a whole split is one stop ([A split as one stop: views](#a-split-as-one-stop-views)).                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `:`                                                                                     | Normal mode: opens the command line at the bottom of the window ([below](#the-command-line)). In a text field `:` is typed.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `ctrl+b g`, `ctrl+shift+a`, `b`                                                         | Opens tab search over the page, ready to type (`b` in normal mode; `ctrl+shift+a` is Firefox's tab search key): every tab of every workspace and window, and the recently closed ones ([below](#tab-search-and-tab-rename)).                                                                                                                                                                                                                                                                                                                                             |
-| `ctrl+b f g`                                                                            | Opens [live grep](#live-grep): search the text of the workspace's tabs as you type. `]q` / `[q` in normal mode step through its results afterwards.                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `ctrl+b shift+t`                                                                        | Renames the tab ([below](#tab-search-and-tab-rename)); an empty name restores the page title.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `ctrl+b a`                                                                              | Bookmarks the page; type folders before its title: `work/docs/title` ([below](#bookmarks)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `ctrl+b shift+b`                                                                        | Opens or closes the bookmarks panel ([below](#bookmarks)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `ctrl+b e`                                                                              | Opens the add-on picker: popups, options, enable/disable, remove, updates ([below](#add-ons)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `ctrl+b d`                                                                              | Opens the downloads picker: open, show in folder, pause, retry, remove, delete, allow a blocked file ([below](#downloads)).                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `ctrl+b v` / `ctrl+b -`                                                                 | Splits the pane right / down. The new pane opens a new tab (the start page, address bar focused). At most 8 panes by default (`[panes] max`); a refused split says why.                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `ctrl+b h j k l`                                                                        | Focuses the pane left / below / above / right; when several touch, the one used last. `ctrl+w h j k l` in normal mode. The page of that pane gets focus, and the pane a 3 px border in the theme's focus colour.                                                                                                                                                                                                                                                                                                                                                         |
-| `pane.next` / `pane.previous` (no default key)                                          | Focuses the next / previous pane in reading order, the order the status bar's `pane n/m` counts, wrapping round; a count moves that many panes (`3` then the key). Bind them in `config.toml` as tmux's `ctrl+b o` or Vim's `ctrl+w w` if you want them: `next_pane = ["prefix+o"]` under `[keys]`, or `"<C-w>w" = "pane.next"` and `"<C-w>W" = "pane.previous"` under `[modal.normal]`.                                                                                                                                                                                 |
-| `ctrl+b z`, `ctrl+w o`                                                                  | Zooms the pane to the whole window, or back. The other panes' pages pause. A pane focus key unzooms when it moves. While a pane is zoomed the status bar says `pane 2/3 zoomed`.                                                                                                                                                                                                                                                                                                                                                                                         |
-| `ctrl+b shift+z` (`pane.zoom_next`), `pane.zoom_previous` (no default key)              | Moves the zoom on to the next / previous pane in reading order, wrapping round, so you read each pane of a split at full size, one key per pane, without the layout showing in between, as tmux's `select-pane -Z`. On an unzoomed split the first press zooms the pane you are on. The pane you leave pauses and keeps its place on the page; a count moves that many panes. `ctrl+b z` ends the zoom on the pane you reached, and `ctrl+b h/j/k/l` end it as before. Bind the other direction in `config.toml`: `zoom_previous = ["prefix+alt+z"]` under `[keys]`.     |
-| `ctrl+b !`, `ctrl+b x`                                                                  | Takes the pane out of the split; its tab stays open, as tmux's break-pane. With one pane it closes the tab, as `ctrl+b shift+x`. `break_pane` in `config.toml`; its old name `close_pane` still works.                                                                                                                                                                                                                                                                                                                                                                   |
-| `ctrl+b shift+h j k l`                                                                  | Swaps the pane with the one left / below / above / right; it keeps focus and its page. `ctrl+w H J K L` in normal mode.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `ctrl+b r`                                                                              | Resize mode ([below](#resize-mode)): `h j k l` move the pane's divider, `Esc` leaves. `ctrl+w < > + -` resize directly in normal mode.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `ctrl+b enter`                                                                          | A new pane along the focused pane's longer side: side by side when it is wide, stacked when it is tall ([Layouts](#layouts)). `[panes] layout = "manual"`: as `ctrl+b v`.                                                                                                                                                                                                                                                                                                                                                                                                |
-| `]s` / `[s`                                                                             | Normal mode: shows the workspace's next / previous split, wrapping; on a tab shown alone, the split shown last ([Several splits](#several-splits)).                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `ctrl+b shift+s`                                                                        | The split picker: the workspace's splits with their colour, pane count and titles; a digit or `Enter` shows one, `/` filters by title ([Several splits](#several-splits)).                                                                                                                                                                                                                                                                                                                                                                                               |
-| `ctrl+b space`                                                                          | Cycles the layout presets, as tmux does; the status bar names the one you get ([Layouts](#layouts)). `:layout tiled` picks one.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `ctrl+b shift+x`, `x`, `ctrl+F4`                                                        | Closes the tab, as Firefox's `ctrl+w` did: on a pinned tab it selects the first unpinned tab instead. Closing a window's last tab opens the workspace picker when other workspaces hold tabs, and quits Vimma when nothing else is open ([Closing the last tab](#closing-the-last-tab)). `x` in normal mode. `ctrl+shift+t` reopens the last closed tab, in every mode.                                                                                                                                                                                                  |
-| `ctrl+b` then anything else                                                             | Never leaks to the page. A binding without a command shows "… not implemented yet" for 1.5 s; an unbound key does nothing. Firefox's `ctrl+b` bookmarks sidebar is off.                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Firefox's keys                                                                          | Vimma bindings with Firefox's meaning ([below](#firefoxs-keys-are-vimma-bindings)): `ctrl+shift+w` close window, `ctrl+shift+n` reopen it, `ctrl+q` quit (Firefox asks first), `ctrl+plus` / `ctrl+minus` / `ctrl+0` page zoom, `F11` full screen, `ctrl+s` save, `ctrl+p` print, `ctrl+m` mute the tab, `alt+home` home page, `ctrl+shift+y` downloads, `ctrl+shift+f` add-ons, `ctrl+shift+h` / `ctrl+shift+o` history / bookmarks (the Library), `ctrl+}` Picture-in-Picture, `ctrl+alt+r` Reader View, `ctrl+shift+s` screenshot, `ctrl+shift+delete` clear history. |
-| Developer tools                                                                         | Exactly as in Firefox: `F12` / `ctrl+shift+i` the toolbox, `ctrl+shift+c` Inspector, `ctrl+shift+k` Web Console, `ctrl+shift+z` Debugger (in a text field: redo), `ctrl+shift+e` Network, `shift+F7` Style Editor, `shift+F5` Performance, `shift+F9` Storage, `shift+F12` Accessibility, `ctrl+shift+m` Responsive Design Mode, `ctrl+shift+j` Browser Console, `ctrl+alt+shift+i` Browser Toolbox. Each is an action you can rebind in `[keys]`.                                                                                                                       |
+| Keys                                                                          | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `j` / `k`, `h` / `l`                                                          | Normal mode: scroll down / up, left / right by a step, 60 CSS pixels unless `[scroll] step` in [config.toml](#configtoml) sets another. A count repeats: `3j`.                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `d` / `u`, `ctrl+d` / `ctrl+u`                                                | Normal mode: scroll half a page down / up, as in Vimium and Vim. `ctrl+e` / `ctrl+y` scroll a step down / up, as `j` / `k`. In insert mode the page gets them; in a text field `ctrl+u` deletes to the line's start.                                                                                                                                                                                                                                                                                                                                                     |
+| `gg` / `G`                                                                    | Normal mode: go to the top / bottom of the page.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `H` / `L`, `ctrl+o` / `ctrl+i`, `alt+left` / `alt+right`, `ctrl+[` / `ctrl+]` | Back / forward in the page's history (in a split, the focused pane's), `ctrl+o` / `ctrl+i` as Vim's jump list. `H`, `L`, `ctrl+o`, `ctrl+i`, `ctrl+[` and `ctrl+]` in normal mode; Firefox's `alt+left` / `alt+right` in every mode, the address bar too. On macOS these two are Firefox's `cmd+left` / `cmd+right` and `cmd+[` / `cmd+]`, in every mode ([On macOS](#on-macos-the-alt-keys-are-cmd-keys)). A count moves that many pages, stopping at the first or last: `3H`.                                                                                          |
+| `r`, `F5`, `ctrl+r`                                                           | Reloads the page (in a split, the focused pane's); `r` in normal mode, Firefox's `F5` and `ctrl+r` everywhere. In insert mode `H`, `L` and `r` are typed into the field. `ctrl+F5` / `ctrl+shift+r` reload bypassing the cache.                                                                                                                                                                                                                                                                                                                                          |
+| `i`                                                                           | Normal mode: focus the text field you were last in (else the first) and enter insert mode.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `gi`                                                                          | Normal mode: focus the first visible text field, insert mode; `3gi` the third (or the last). With none, it says so and stays normal.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `ctrl+n` / `ctrl+p`, `ctrl+j` / `ctrl+k`                                      | Insert mode: down / up an open suggestion list (a page's, Firefox's own for a form field, the address bar's results). With none open, `ctrl+j` is `Enter` ([Normal and insert mode](#normal-and-insert-mode)). On the `:` line `ctrl+n` / `ctrl+p` move as `Down` / `Up` ([The command line](#the-command-line)).                                                                                                                                                                                                                                                        |
+| `yy`                                                                          | Normal mode: copies the page's URL (in a split, the focused pane's); the notice shows it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `p` / `P`                                                                     | Normal mode: opens the clipboard here / in a new tab, as `:open` / `:tabnew`: a URL loads, other text is searched. No `javascript:`, `data:`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `gu` / `gU`                                                                   | Normal mode: up one level in the URL / to the site's root, without query and hash; `2gu` goes up two. At the top it says so.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `gf`                                                                          | Normal mode: the page's source in a new tab, as Firefox's `ctrl+u` does. In insert mode `gi`, `yy`, `p`, `P`, `gu`, `gU` and `gf` are typed into the field.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `I`, `ctrl+l`, `alt+d`                                                        | Focus the address bar with its text selected (in a split, the focused pane's); closes an open panel first. `I` in normal and copy mode, Firefox's `ctrl+l` and `alt+d` everywhere (`ctrl+l` and `cmd+l` on macOS).                                                                                                                                                                                                                                                                                                                                                       |
+| `f` / `gF`                                                                    | Normal mode: link hints. Type a label to follow it, or, with `gF`, to open the link in a background tab; an upper-case last key (`sD`) switches to the new tab. `Backspace` undoes a key, `Esc` cancels.                                                                                                                                                                                                                                                                                                                                                                 |
+| `F`                                                                           | Normal mode: element focus ([above](#copying-a-paragraph-element-focus)). Type a label to outline a text block; `y` copies it, `v` selects it in copy mode.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `/` / `?`                                                                     | Normal mode: find in the page (below). `Enter` stays on the match, `Esc` goes back to where you were.                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `n` / `N`, `ctrl+g` / `ctrl+shift+g`, `F3` / `shift+F3`                       | Next / previous match of the last search (`?` reverses them), wrapping around the page; `n` / `N` in normal mode. With Firefox's own find bar open, its search.                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `v`, `V`, `ctrl+b [`                                                          | Normal mode: copy mode ([above](#copy-mode)), with a selection begun (`v`), the caret's line selected (`V`) or only a caret (`ctrl+b [`): `h j k l w b e ge W B E 0 ^ $ { } gg G f t F T ; ,` move, `v V o iw aw ip ap` select, `y Y` copy, `Esc` leaves.                                                                                                                                                                                                                                                                                                                |
+| `Esc`                                                                         | Insert mode: leave the text field, back to normal mode. In normal mode the page gets `Esc` first; if it leaves it alone, `Esc` stops a page that is still loading, as Firefox's does.                                                                                                                                                                                                                                                                                                                                                                                    |
+| `ctrl+b ?`                                                                    | Opens the bindings overlay over any page, including `about:preferences` and the PDF viewer. Press it again to close.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `/` (in the overlay)                                                          | Filters the list as you type. When the text is also a key (`p`, `gg`, `ctrl+b c`, `<C-d>`), the rows bound to exactly that key come first, under _Bound to_, with the mode a binding is limited to (`v [visual]`). `key:p` lists only the rows bound to `p`, in every mode; a key's name that is also a word, such as `tab` or `esc`, is looked up as a key only after `key:`.                                                                                                                                                                                           |
+| `j` / `k`, `ctrl+d` / `ctrl+u`, `gg` / `G` (overlay)                          | Scroll the list a line, a page, or to the top or bottom; `space`, the arrow, page, `Home` and `End` keys work too. In the filter, `j` and `k` are letters.                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `Esc` or `q` (overlay)                                                        | Closes the overlay. Focus returns to where it was.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `ctrl+b c`, `ctrl+t`, `t`                                                     | Opens a new tab (the start page, address bar focused), at the end of the tabs or where `[tabs] new_tab` puts it ([Where a new tab opens](#where-a-new-tab-opens)).                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `ctrl+b shift+c`                                                              | Opens a new window. `ctrl+n` does not ([Firefox's keys are Vimma bindings](#firefoxs-keys-are-vimma-bindings)).                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `ctrl+b n` / `ctrl+b p`                                                       | Next / previous view, wrapping around at the ends: a tab shown alone, or a whole split, is one stop ([A split as one stop: views](#a-split-as-one-stop-views)). Without a split each tab is a view.                                                                                                                                                                                                                                                                                                                                                                      |
+| `ctrl+tab` / `ctrl+shift+tab`, `ctrl+pagedown` / `ctrl+pageup`                | Next / previous tab, wrapping around at the ends, each pane of a split counted as a tab. Hidden tabs are skipped. `gt` / `gT` in normal mode; `3gt` goes to tab 3, and `12gt` to tab 12.                                                                                                                                                                                                                                                                                                                                                                                 |
+| `ctrl+b 1..9`                                                                 | View 1 to 9 in tab order, a split counted once. With fewer views than N, nothing happens.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `alt+1..8`, `alt+9`                                                           | Tab 1 to 8, counting visible tabs (pinned tabs first) and each pane of a split; Firefox's `alt+9` is the last tab. On macOS Firefox's `cmd+1..8` and `cmd+9` instead. With fewer tabs than N, nothing happens. Any tab by number: `{N}gt` or `:tab N`. `ctrl+shift+pageup` / `ctrl+shift+pagedown` move the tab left / right among them, and `:tabmove N` makes it tab N.                                                                                                                                                                                                |
+| `ctrl+b ;`                                                                    | Back to the tab you used before this one in the workspace, as tmux's last-window; again toggles back. A tab opened in the background and not looked at yet does not count. In a split it goes back to the pane you used before (tmux's `prefix ;`). With no other tab the notice says `no previous tab in this workspace`. To have it on `ctrl+b l` as in tmux, set `alternate_tab = ["prefix+l"]`, which takes that key from `focus_pane_right` ([a default's key](#configtoml)).                                                                                       |
+| `:`                                                                           | Normal mode: opens the command line at the bottom of the window ([below](#the-command-line)). In a text field `:` is typed.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `ctrl+b g`, `ctrl+shift+a`, `b`                                               | Opens tab search over the page, ready to type (`b` in normal mode; `ctrl+shift+a` is Firefox's tab search key): every tab of every workspace and window, and the recently closed ones ([below](#tab-search-and-tab-rename)).                                                                                                                                                                                                                                                                                                                                             |
+| `ctrl+b f g`                                                                  | Opens [live grep](#live-grep): search the text of the workspace's tabs as you type. `]q` / `[q` in normal mode step through its results afterwards.                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `ctrl+b shift+t`                                                              | Renames the tab ([below](#tab-search-and-tab-rename)); an empty name restores the page title.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `ctrl+b a`                                                                    | Bookmarks the page; type folders before its title: `work/docs/title` ([below](#bookmarks)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `ctrl+b shift+b`                                                              | Opens or closes the bookmarks panel ([below](#bookmarks)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `ctrl+b e`                                                                    | Opens the add-on picker: popups, options, enable/disable, remove, updates ([below](#add-ons)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `ctrl+b d`                                                                    | Opens the downloads picker: open, show in folder, pause, retry, remove, delete, allow a blocked file ([below](#downloads)).                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `ctrl+b v` / `ctrl+b -`                                                       | Splits the pane right / down. The new pane opens a new tab (the start page, address bar focused). At most 8 panes by default (`[panes] max`); a refused split says why.                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `ctrl+b h j k l`                                                              | Focuses the pane left / below / above / right; when several touch, the one used last. `ctrl+w h j k l` in normal mode. The page of that pane gets focus, and the pane a 3 px border in the theme's focus colour.                                                                                                                                                                                                                                                                                                                                                         |
+| `pane.next` / `pane.previous` (no default key)                                | Focuses the next / previous pane in reading order, the order the status bar's `pane n/m` counts, wrapping round; a count moves that many panes (`3` then the key). Bind them in `config.toml` as tmux's `ctrl+b o` or Vim's `ctrl+w w` if you want them: `next_pane = ["prefix+o"]` under `[keys]`, or `"<C-w>w" = "pane.next"` and `"<C-w>W" = "pane.previous"` under `[modal.normal]`.                                                                                                                                                                                 |
+| `ctrl+b z`, `ctrl+w o`                                                        | Zooms the pane to the whole window, or back. The other panes' pages pause. A pane focus key unzooms when it moves. While a pane is zoomed the status bar says `pane 2/3 zoomed`.                                                                                                                                                                                                                                                                                                                                                                                         |
+| `ctrl+b shift+z` (`pane.zoom_next`), `pane.zoom_previous` (no default key)    | Moves the zoom on to the next / previous pane in reading order, wrapping round, so you read each pane of a split at full size, one key per pane, without the layout showing in between, as tmux's `select-pane -Z`. On an unzoomed split the first press zooms the pane you are on. The pane you leave pauses and keeps its place on the page; a count moves that many panes. `ctrl+b z` ends the zoom on the pane you reached, and `ctrl+b h/j/k/l` end it as before. Bind the other direction in `config.toml`: `zoom_previous = ["prefix+alt+z"]` under `[keys]`.     |
+| `ctrl+b !`, `ctrl+b x`                                                        | Takes the pane out of the split; its tab stays open, as tmux's break-pane. With one pane it closes the tab, as `ctrl+b shift+x`. `break_pane` in `config.toml`; its old name `close_pane` still works.                                                                                                                                                                                                                                                                                                                                                                   |
+| `ctrl+b shift+h j k l`                                                        | Swaps the pane with the one left / below / above / right; it keeps focus and its page. `ctrl+w H J K L` in normal mode.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `ctrl+b r`                                                                    | Resize mode ([below](#resize-mode)): `h j k l` move the pane's divider, `Esc` leaves. `ctrl+w < > + -` resize directly in normal mode.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `ctrl+b enter`                                                                | A new pane along the focused pane's longer side: side by side when it is wide, stacked when it is tall ([Layouts](#layouts)). `[panes] layout = "manual"`: as `ctrl+b v`.                                                                                                                                                                                                                                                                                                                                                                                                |
+| `]s` / `[s`                                                                   | Normal mode: shows the workspace's next / previous split, wrapping; on a tab shown alone, the split shown last ([Several splits](#several-splits)).                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `ctrl+b shift+s`                                                              | The split picker: the workspace's splits with their colour, pane count and titles; a digit or `Enter` shows one, `/` filters by title ([Several splits](#several-splits)).                                                                                                                                                                                                                                                                                                                                                                                               |
+| `ctrl+b space`                                                                | Cycles the layout presets, as tmux does; the status bar names the one you get ([Layouts](#layouts)). `:layout tiled` picks one.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `ctrl+b shift+x`, `x`, `ctrl+F4`                                              | Closes the tab, as Firefox's `ctrl+w` did: on a pinned tab it selects the first unpinned tab instead. Closing a window's last tab opens the workspace picker when other workspaces hold tabs, and quits Vimma when nothing else is open ([Closing the last tab](#closing-the-last-tab)). `x` in normal mode. `ctrl+shift+t` reopens the last closed tab, in every mode.                                                                                                                                                                                                  |
+| `ctrl+b` then anything else                                                   | Never leaks to the page. A binding without a command shows "… not implemented yet" for 1.5 s; an unbound key does nothing. Firefox's `ctrl+b` bookmarks sidebar is off.                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Firefox's keys                                                                | Vimma bindings with Firefox's meaning ([below](#firefoxs-keys-are-vimma-bindings)): `ctrl+shift+w` close window, `ctrl+shift+n` reopen it, `ctrl+q` quit (Firefox asks first), `ctrl+plus` / `ctrl+minus` / `ctrl+0` page zoom, `F11` full screen, `ctrl+s` save, `ctrl+p` print, `ctrl+m` mute the tab, `alt+home` home page, `ctrl+shift+y` downloads, `ctrl+shift+f` add-ons, `ctrl+shift+h` / `ctrl+shift+o` history / bookmarks (the Library), `ctrl+}` Picture-in-Picture, `ctrl+alt+r` Reader View, `ctrl+shift+s` screenshot, `ctrl+shift+delete` clear history. |
+| Developer tools                                                               | Exactly as in Firefox: `F12` / `ctrl+shift+i` the toolbox, `ctrl+shift+c` Inspector, `ctrl+shift+k` Web Console, `ctrl+shift+z` Debugger (in a text field: redo), `ctrl+shift+e` Network, `shift+F7` Style Editor, `shift+F5` Performance, `shift+F9` Storage, `shift+F12` Accessibility, `ctrl+shift+m` Responsive Design Mode, `ctrl+shift+j` Browser Console, `ctrl+alt+shift+i` Browser Toolbox. Each is an action you can rebind in `[keys]`.                                                                                                                       |
 
 `p` and `P` read the system clipboard (the one `yy` and copy mode's `y` write). The text is
 trimmed and its line breaks become spaces; one word with a scheme, a dot or a port (`https://…`,
@@ -2411,7 +2424,7 @@ address bar follow, and a zoom ends, as it does when a pane key moves.
 The tab keys walk a split the way you see it. A split's tabs sit next to each other in the tab
 order, in the order of its panes on screen, the order the status bar's `pane n/m` counts: left
 before right and top before bottom, each side of a split before the next. So `gt` / `gT`,
-`ctrl+tab`, `ctrl+b n` / `p`, `alt+1..8` and `ctrl+b 1..9` go through the panes in that order,
+`ctrl+tab`, `alt+1..8` and `{N}gt` go through the panes in that order,
 and the tab line and the side panel list them so. `ctrl+b ;` goes back to the pane you used
 before, as tmux's `prefix ;` does, or to the tab you came from outside the split. A new pane's
 tab goes right after the pane it was split from; a swap or a layout preset moves the tabs with their panes; a tab whose pane
@@ -2423,6 +2436,37 @@ The focused pane has a 3 px border in the theme's focus colour, drawn over the o
 page so the page does not move or resize when focus does; the other panes keep a thin separator
 and are not dimmed. There is no border with one pane, on a zoomed pane, while the split is
 hidden, or on a page in fullscreen.
+
+### Where a new tab opens
+
+A new tab goes at the end of the workspace's tabs, as in Firefox. To keep a tab you open for the
+page you are reading next to it, set `new_tab` in `[tabs]` of [config.toml](#configtoml):
+
+```toml
+[tabs]
+new_tab = "after"   # right after the current tab; "before": right before it; "end": the default
+```
+
+It applies to every new tab that has no place of its own: `ctrl+t`, `ctrl+b c`, `t`, `:tabnew`
+with or without an address, `P`, a bookmark opened in a new tab (in the background too), a link
+from another app and `vimma-ctl open`. With tabs `mail`, `docs`, `issue` (current), `news`,
+`video`, `ctrl+t` gives `mail`, `docs`, `issue`, `new tab`, `news`, `video` with `"after"`, and
+`mail`, `docs`, `new tab`, `issue`, `news`, `video` with `"before"`. Other workspaces' hidden tabs
+do not count, so the new tab is next to the current one in the tab line, the side panel and the
+order `gt` and `alt+1..9` walk.
+
+Some tabs keep their own place whatever the setting says: a tab opened from a link goes after its
+page, a closed tab you reopen with `ctrl+shift+t` goes back to its old place, a restored session
+keeps its order, a [bookmark folder](#bookmarks) opens its tabs in the folder's order, and an
+agent's tabs stay in the agent workspace. A split counts as one tab: `"after"` puts the new tab
+right after the split's tabs and `"before"` right before them (with `[panes] new_tab = "pane"`
+the tab fills the focused pane instead). Next to a pinned tab, the new tab takes the first place
+after the pinned tabs.
+
+To place one tab without changing the setting, bind `new_tab_after` or `new_tab_before` under
+`[keys]` (`new_tab_after = "prefix+m"`), or run `:new_tab_after` or `:new_tab_before`; they have
+no default key. Firefox's own `browser.tabs.insertAfterCurrent` in `about:config` still works with
+`new_tab = "end"`.
 
 ### Picking a tab during a split
 
@@ -2436,16 +2480,16 @@ you see as on a single pane: `ctrl+b v` / `-` / `enter` start a new split from i
 ([Several splits](#several-splits)), and the hidden one keeps waiting. `]s` brings the split
 back. The hidden split survives a workspace switch and a restart.
 
-A new tab you open while the split shows (`ctrl+t`, `ctrl+b c`, `t`, `:tabnew`, `P`, a link
-opened in a new foreground tab, also with `f`, or a link from another app) shows alone too, right
-after the split's tabs, so the split you arranged is never broken up: it waits hidden, with its
-panes, sizes and focused pane, until `]s`, `ctrl+b shift+s` or any of its tabs brings it back. A tab
-opened from a link on one of the split's pages goes where Firefox puts it, after the split and
-after the tabs already opened from that page, and a closed tab you reopen with `ctrl+shift+t`
-goes back to its old place. To open new tabs in the focused pane instead, set
-`[panes] new_tab = "pane"` in [config.toml](#configtoml): the new tab then takes that pane's
-place, also in the tab order, the split stays, and the tab that pane showed stays open in the
-workspace, right after the split's tabs.
+A new tab you open while the split shows (`ctrl+t`, `ctrl+b c`, `t`, `:tabnew`, `P`, a link opened
+in a new foreground tab, also with `f`, or a link from another app) shows alone too, right after the
+split's tabs (right before them with `[tabs] new_tab = "before"`), so the split you arranged is
+never broken up: it waits hidden, with its panes, sizes and focused pane, until `]s`, `ctrl+b
+shift+s` or any of its tabs brings it back. A tab opened from a link on one of the split's pages
+goes where Firefox puts it, after the split and after the tabs already opened from that page, and a
+closed tab you reopen with `ctrl+shift+t` goes back to its old place. To open new tabs in the
+focused pane instead, set `[panes] new_tab = "pane"` in [config.toml](#configtoml): the new tab then
+takes that pane's place, also in the tab order, the split stays, and the tab that pane showed stays
+open in the workspace, right after the split's tabs.
 
 A split made outside Vimma (Firefox's own split-view command, an extension, or a restored
 Firefox session) becomes the workspace's panes: its tabs side by side in its order, at the
@@ -2493,44 +2537,50 @@ docs, and a second comparison of two pages, without breaking up the first.
 
 ### A split as one stop: views
 
-The tab keys count each pane of a split as a tab, so `ctrl+b n` steps through a split pane by
-pane. If you think of a split as a tmux window with panes, bind the view actions instead: a
-view is what the window shows at one time, a tab shown alone or a split with all its panes.
-With tabs `a` and `b` shown alone and a split `c | d`, the views are `a`, `b` and `c | d`,
-numbered 1 to 3 in tab order.
+A view is what the window shows at one time: a tab shown alone, or a split with all its panes.
+`ctrl+b n`, `ctrl+b p` and `ctrl+b 1` to `9` move between views, as tmux's window keys move
+between windows, so a split is one stop however many panes it has. With tabs `a` and `b` shown
+alone and a split `c | d`, the views are `a`, `b` and `c | d`, numbered 1 to 3 in tab order:
+`ctrl+b n` from `a` shows `b`, then the split, then `a` again.
 
-- `next_view` and `previous_view` show the next and previous view, wrapping, and
-  `select_view_1` to `select_view_9` show view 1 to 9. A split comes back as you left it: the
-  same panes and sizes, the pane you were in focused, and a zoom kept. With fewer views than the
-  number, nothing happens.
+- `ctrl+b n` (`next_view`) and `ctrl+b p` (`previous_view`) show the next and previous view,
+  wrapping, and `ctrl+b 1` to `ctrl+b 9` (`select_view_1` to `select_view_9`) show view 1 to 9.
+  A split comes back as you left it: the same panes and sizes, the pane you were in focused, and
+  a zoom kept. With fewer views than the number, nothing happens.
 - A count before `next_view` goes to that view (`3` then the key shows view 3), and before
   `previous_view` goes back that many views, as `{N}gt` and `{N}gT` do for tabs.
 - Views stay within the workspace on screen. Without a split each view is one tab, so the view
-  actions do what the tab keys do.
-- They have no default key yet, and each is a `:` command by its name (`:next_view`). The tab
-  keys, `ctrl+b ;`, `]s` / `[s` and the pane keys keep their meaning.
+  keys do what the tab keys do.
+- While the workspace has a split, the status bar shows `view 2/3` before `tab 4/5`: the view on
+  screen and how many there are, so you can read the number `ctrl+b 2` takes. Leave every view
+  action without a key and the segment goes too.
+- The tab keys count each pane of a split as a tab: `gt` / `gT`, `{N}gt`, `ctrl+tab`,
+  `ctrl+pagedown`, `alt+1..8`, `:tab N`, the tab line and the side panel, so a number read from
+  the tab line is the one `{N}gt` takes. `ctrl+b ;`, `]s` / `[s` and the pane keys keep their
+  meaning.
 
-To make the prefix keys work as tmux's window keys, put the view actions on them in
-[config.toml](#configtoml) and list the keys the tab actions keep, so that no default loses its
-key with a warning ([a default's key](#configtoml)):
-
-```toml
-[keys]
-next_view = ["prefix+n"]
-previous_view = ["prefix+p"]
-next_tab = ["ctrl+tab", "ctrl+pagedown"]
-previous_tab = ["ctrl+shift+tab", "ctrl+pageup"]
-select_view_1 = ["prefix+1"]
-select_tab_1 = ["alt+1"]
-# ... and so on to select_view_9 = ["prefix+9"], with select_tab_9 = [] (alt+9 is the last tab)
-```
-
-For Vim's meaning of `gt` and `gT`, which step between tab pages, the count included:
+For Vim's meaning of `gt` and `gT`, which step between tab pages, the count included, put the
+view actions on them in [config.toml](#configtoml):
 
 ```toml
 [modal.normal]
 "gt" = "tab.next_view"
 "gT" = "tab.previous_view"
+```
+
+To have the prefix keys step through every tab instead, panes included, give them back to the
+tab actions and leave the view actions without a key, so that config.toml applies without a
+warning ([a default's key](#configtoml)):
+
+```toml
+[keys]
+next_tab = ["prefix+n", "ctrl+tab", "ctrl+pagedown"]
+previous_tab = ["prefix+p", "ctrl+shift+tab", "ctrl+pageup"]
+next_view = []
+previous_view = []
+select_tab_1 = ["prefix+1", "alt+1"]
+select_view_1 = []
+# ... and so on to select_tab_9 = ["prefix+9"], with select_view_9 = []
 ```
 
 ### Resize mode
@@ -2906,6 +2956,9 @@ more as you need them (see [Managing workspaces](#managing-workspaces)).
   is unpinned at once and stays in its workspace ([Managing workspaces](#managing-workspaces)).
 - Each window has its own current workspace; the workspaces themselves are shared by all
   windows.
+- **A set of pages that does not need logins of its own** (a reading list, the morning's
+  dashboards) fits a bookmark folder better than a workspace: one key opens it as tabs here or in
+  a workspace of its own ([Sets of pages without tab groups](#sets-of-pages-without-tab-groups)).
 
 ### Workspaces as Vim buffers
 
@@ -3118,6 +3171,10 @@ first request asks you, and `a` lets it work without asking until it quits, exce
   workspace, and the workspace's last tab, which shows the start page again so that the next
   agent starts there. Ending a grant (`ctrl+b shift+a`, `:mcp revoke`) closes nothing, since the
   agent may ask again.
+- **A lost answer is not a no.** When Vimma quits, `:mcp off` closes the connection, or Vimma
+  does not answer in time, while an agent's click, fill, key or hover is under way, the agent is
+  told that the step may have run and to look at the page before doing it again, so that a click
+  that did run is not sent twice (an item added to a basket twice, a switch turned back).
 - **Its pages open no tabs or windows of their own.** Pop-ups are blocked there, and a link you
   ctrl-click (cmd-click on macOS), shift-click or middle-click in an agent tab opens nothing,
   because a page can script those clicks while you are using it; the status bar says so, at most
@@ -7251,7 +7308,7 @@ it in a split`).
 **Counts.** Digits are a count, as in Vim: type `4` and the status bar shows it while the panel
 waits for `j`, `k`, `G`, `ctrl+d`, `ctrl+u` or `Enter`. Moves stop at the first and last row. A
 count before any other key is dropped and the key acts once, so `3x` closes one tab, not three.
-To reach a tab without the panel, `ctrl+b 4`, `alt+4` (`cmd+4` on macOS) and `4gt` still work.
+To reach a tab without the panel, `alt+4` (`cmd+4` on macOS) and `4gt` still work.
 In the bookmarks panel `x` does nothing; `d` deletes a bookmark there.
 
 **Row numbers.** Each row shows its number, the one `4 Enter` and `4G` go to. To see how far
@@ -7784,6 +7841,16 @@ outside every workspace folder (in the Menu, Other Bookmarks or loose in the too
 its path from the Menu, and the prompt offers its title alone: `Enter` moves it into this
 workspace. Only `http`, `https`, `file` and `about:` pages can be bookmarked this way.
 
+**Bookmark every tab:** `ctrl+shift+d` (or `:bookmark_all_tabs`) files the current workspace's
+tabs (their `http`, `https`, `file` and `about:` pages, pinned tabs aside) in a new folder inside
+the workspace's folder, so the panel lists it. Firefox's "Bookmark All Tabs" dialog opens with
+that folder chosen: type the new folder's name and press `Enter` (its folder list can still file
+it elsewhere). Vimma then says where it went, such as `bookmarked 3 tabs in @work: Reading/`.
+With a single page you get a single bookmark. A private window, or a `root` other than
+`"workspace"` (below), files where Firefox does: the Bookmarks Toolbar by default. A workspace
+whose folder is kept in [bookmarks.toml](#bookmarks-in-a-file) takes it only with
+`write_back = "all"`, the default; otherwise use `:bookmark` for each page.
+
 **The bookmarks panel:** `ctrl+b shift+b` or `:bookmarks` opens your
 bookmarks on the left, where the side panel opens; one of the two shows at a time. It works
 like neo-tree over **the current workspace's folder**: its bookmarks and subfolders are the top
@@ -7820,6 +7887,11 @@ unless you press `d`.
 | `h`                     | Close the folder; inside one, go to its folder and close that. `3h` goes up three.        |
 | `Enter`                 | Open the bookmark in this tab and close the panel; on a folder, open or close it.         |
 | `t`                     | Open the bookmark in a new tab behind this one; the panel stays open for more.            |
+| `t` on a folder         | Open every bookmark in it, and in its subfolders, in tabs behind this one.                |
+| `space`                 | Mark the row, or unmark it; a marked folder stands for every bookmark in it.              |
+| `V`                     | Start a range of rows; `j` / `k` stretch it, `V` or `space` marks it.                     |
+| `Enter`, `t` with marks | Open the marked bookmarks: `Enter` here, closing the panel; `t` behind this one.          |
+| `w`                     | Open the marked bookmarks, or the row, in a workspace you pick (or a new one).            |
 | `s` / `S`               | Open it in a new pane right / below (as `ctrl+b v` / `-`, at most 8 panes).               |
 | `a`                     | Add this page in the highlighted folder, as a path. As in neo-tree, `a/b/` makes folders. |
 | `A`                     | Add a folder there.                                                                       |
@@ -7829,7 +7901,7 @@ unless you press `d`.
 | `y`                     | Copy the bookmark's address.                                                              |
 | `/`                     | Filter every bookmark by title, address or folder, letters in order. `Enter` keeps it.    |
 | `I`                     | Close the panel and focus the address bar.                                                |
-| `Esc`, `ctrl+b shift+b` | Close the panel. With a filter, `Esc` clears it first.                                    |
+| `Esc`, `ctrl+b shift+b` | Close the panel. `Esc` first ends a range, then clears the marks, then the filter.        |
 
 A bookmark opens in your current workspace's container, and in a private window it stays
 private. `data:` bookmarks are listed but do not open from Vimma.
@@ -7903,6 +7975,19 @@ opened twice. Bookmarklets are never run from a set, and bookmarks Vimma does no
 list back with its marks. In the agent workspace a set of two or more always asks, because the
 agents you allow can read the pages there.
 
+**Open a set in another workspace:** in the list, `ctrl+o` asks where to open the marked
+bookmarks (or the selected one): the workspace picker, headed `open 3 bookmarks in`, with a last
+row `+ new workspace "reading"` that makes a workspace named after the folder. `j` / `k` and `/`
+work as in `ctrl+b w`, `Enter` opens the set there, and `Esc` goes back to the list with its
+marks. The tabs go after that workspace's last tab and the window switches to it, with the first
+one selected; `ctrl+^` takes you back. On the command line, a workspace after the path does the
+same: `:bookmarkfoldertabs reading work` (or its number), `:bookmarkfoldertabs reading +work`
+to make `work` when it does not exist, and `:bookmarkfoldertabs reading +` for a workspace named
+after the folder. A plain name that no workspace has is refused rather than made. A folder name
+that the workspace rules refuse, such as `2024`, gives a workspace named `ws-1`, `ws-2` and so
+on. Sets are not sent into the agent workspace from another one: open them from inside it.
+In a private window a set opens only in that window.
+
 Neither command has a default key; give a folder you open often a key of its own. A relative
 path means the current workspace's folder of that name, so each workspace can keep its own
 `reading` folder under the same key:
@@ -7910,15 +7995,63 @@ path means the current workspace's folder of that name, so each workspace can ke
 ```toml
 [modal.normal]
 "<leader>r" = ":bookmarkfolder reading"
-"<leader>R" = ":bookmarkfoldertabs reading"         # the whole folder as tabs
+"<leader>R" = ":bookmarkfoldertabs reading +"       # the folder in a workspace of its own
 "<leader>W" = ":bookmarkfolder @work/dashboards"    # the same folder from any workspace
 ```
+
+**Marks in the bookmarks panel:** `space` marks the highlighted row and `V` marks a range, as in
+the [side panel](#side-panel). A marked folder stands for every bookmark in it and in its
+subfolders, so marking a closed folder is the quickest way to take all of it; the head counts the
+bookmarks (`3 marked`), and the rows inside a marked folder show a dim `●`. `Enter` opens the
+marked bookmarks as a set right after the current tab and closes the panel; `t` opens them in
+tabs behind this one, all loading, keeps the panel open and clears the marks; `t` on a folder
+with nothing marked opens the whole folder that way. `w` asks where to open the marked
+bookmarks, or the highlighted bookmark or folder, in the same workspace picker as `ctrl+o`
+above; its new-workspace row is named after the folder that holds them. A set opened from the
+panel follows the rules above: in the folder's order, without bookmarklets, without the pages
+already open, and asking first when it is large. `d`, `m`, `r`, `y`, `s` and `S` act on the
+highlighted row only. Marks last until you close the panel or switch workspace.
 
 Counts work as in the [side panel](#side-panel), except that a folder tree has no fixed row
 numbers: the rows shift as folders open and close. So the bookmarks panel shows no numbers by
 default, and `4G` and `4 Enter` ignore the count. With `[panel] numbers = "relative"` or
 `"hybrid"` each row shows its distance from the highlight (`0` on the highlighted row), so you
 can read off the count for `j` and `k`.
+
+### Sets of pages without tab groups
+
+Vimma shows no tab strip and has no tab groups. What a tab group gives you, a named set of
+pages that you put away and bring back in one step, comes from two parts that work together:
+a workspace holds a set while you work on it, and a bookmark folder keeps it while you do not.
+
+| With a tab group                     | In Vimma                                                                                                                                                                                                                                 |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Keep a set of tabs together, by name | A [workspace](#workspaces): `ctrl+b shift+n` makes one, `ctrl+b w` picks one by sight or name, `ctrl+^` goes back. Its tabs are hidden while you are elsewhere, and its logins are its own.                                              |
+| Collapse a group out of the way      | Switch workspace: the other workspaces' tabs stay hidden, and tabs you have not looked at for two hours [sleep](#sleeping-tabs) and free their memory.                                                                                   |
+| Move a tab into another group        | `:wsmove work`, or `m` in the [workspace picker](#workspace-picker) or the [side panel](#side-panel).                                                                                                                                    |
+| Save a group to reopen later         | `ctrl+shift+d` files the workspace's tabs in a new folder that you name; `ctrl+b a` with a path such as `reading/` files one page.                                                                                                       |
+| Reopen a saved group                 | `:bookmarkfoldertabs reading` opens the folder as tabs here; `:bookmarkfoldertabs reading +` opens it in a workspace named after the folder, made the first time. Pages already open are not opened again, and only the first tab loads. |
+| Reopen only part of it               | `:bookmarkfolder reading` lists the folder; `ctrl+space` marks, `Enter` opens the marked here, `ctrl+o` in a workspace you pick. In the bookmarks panel (`ctrl+b shift+b`), `space` marks and `w` picks the workspace.                   |
+| Find a tab in any group              | [Tab search](#tab-search-and-tab-rename) (`ctrl+b g`) lists every workspace's tabs, and typing a workspace's name finds its tabs.                                                                                                        |
+| Keep one page a single key away      | [`:drop`](#a-key-for-a-site) bound to a key goes to the tab that shows a site or a bookmark, in any workspace, and opens it only when no tab shows it.                                                                                   |
+
+**A workspace or a folder?** A workspace is also a container: its sites see only its own
+cookies and logins. Make a workspace for a set that needs that separation (work and personal
+accounts, a client's tools) or that you keep open all day. Keep a set that shares your logins
+and that you open now and then (the documentation for one task, the dashboards you check each
+morning, a reading list) as a bookmark folder, and open it into the workspace you are in.
+Closing a workspace you made deletes its container with its logins, while closing tabs opened
+from a folder loses nothing: the folder still holds the set.
+
+Give the sets you open most a key each in [config.toml](#configtoml); these use the `space`
+leader, and every key, the prefix and the leader can be remapped there:
+
+```toml
+[modal.normal]
+"<leader>d" = ":bookmarkfoldertabs dashboards"    # the morning's pages, here; again opens only what is missing
+"<leader>R" = ":bookmarkfoldertabs reading +"     # the reading list in a workspace of its own
+"<leader>r" = ":bookmarkfolder reading"           # pick from it instead
+```
 
 ### Bookmarks in a file
 
@@ -8234,7 +8367,7 @@ window's workspaces, the current one first; then each other window's, most recen
 (`personal · 40 · w2`); then `Recently closed`, newest first, up to 25 tabs and 5 windows (as
 many as Firefox keeps). With a query, the matching open tabs come first, best match first, then
 the matching recently closed tabs and windows, so by default a tab you have open is never pushed
-down by one you closed. Each row shows the tab's number in its workspace (the one `ctrl+b 1..9` uses),
+down by one you closed. Each row shows the tab's number in its workspace (the one `alt+1..9` and `{N}gt` use),
 its title or rename, then in muted text its workspace, its window (`w2`, other windows only) and
 its markers, and the site:
 
@@ -8612,6 +8745,45 @@ manager) shows nothing: `Y` copies the path to paste in a terminal instead.
 can be remapped in [config.toml](#configtoml). The keys inside the picker are fixed, as in the
 other pickers.
 
+## Local text files
+
+Your own config files, scripts and notes open in the tab as plain text, so you can read them
+with the same keys as any page: `/` finds, `f` follows a link in a listing, copy mode and `y`
+copy, and the address stays the `file://` address. Without this, Firefox offers to save a file
+whose type your desktop gives as something other than text, such as `config.toml`
+(`application/toml`), `compose.yaml` or a TypeScript module typed as video.
+
+It applies to `file://` addresses with an extension on `text_extensions` in `[files]`. The
+list comes filled with common text formats: `toml`, `yaml`, `yml`, `ini`, `conf`, `cfg`, `env`,
+`lock`, `json5`, `jsonc`, `sql`, `rb`, `pl`, `pm`, `php`, `fish`, `nu`, `ps1`, `bat`, `cmd`,
+`m4`, `desktop`, `ts`, `mts`, `cts`, `tsx`, `jsx`, `dart` and `srt`. A list of your own replaces
+it, so you can add and remove entries, and an empty list turns it off:
+
+```toml
+[files]
+text_extensions = ["toml", "yaml", "nix", "conf"]
+```
+
+An entry is the extension without its dot, compared without regard to case. A change applies to
+the next file you open, without a restart.
+
+- **What stays as it was.** Files Firefox already shows (`.txt`, `.md`, `.json`, `.html`,
+  images, PDFs) and extensions not on the list open as before. On the web the server's type
+  decides, whatever the address ends in. A listed file whose first bytes hold a NUL byte, such
+  as a video named `.ts`, is offered for saving instead of shown.
+- **The same type elsewhere.** Vimma gives the list to Firefox as a `mime.types` file in your
+  profile, read before your desktop's own, so a listed extension is `text/plain` wherever Firefox
+  types a file by its name: a frame of a local page shows it as text too, and a file you pick for
+  upload on a web page is sent as `text/plain`. The lines of your own `~/.mime.types`, if you
+  have one, are copied after Vimma's each time `config.toml` is read.
+- **Any other file.** `:viewsource ~/notes/todo.org` opens any local file as text in a new tab,
+  whatever its extension, under `view-source:`. Tab completes the path as a shell does (names
+  starting with a dot once you type the dot). `~` is your home folder, and a relative path starts
+  at the folder of the tab's own `file://` page, or else at your home folder. A missing file, a
+  folder or a device gets a notice instead, and the agent workspace gets no local file. Typing
+  `view-source:` in front of a `file://` address does the same.
+- **macOS.** The list has no effect yet: macOS types files without a `mime.types` file.
+
 ## Site permissions
 
 See and change what the site in the selected tab may do (camera, microphone, location,
@@ -8812,7 +8984,7 @@ give the rest.
 | `:q`, `:quit`                                                          | Takes the pane out of the split, as `ctrl+b x`; with one pane closes the tab as `x`: a pinned tab stays, the next is selected; the last tab: `[tabs] close_last` ([Closing the last tab](#closing-the-last-tab)). |
 | `:map`, `:help`, `:h`                                                  | Shows every binding (the `ctrl+b ?` overlay).                                                                                                                                                                     |
 | `:messages`, `:mes`                                                    | Lists the window's last 50 notices, newest first, with their time; errors say so.                                                                                                                                 |
-| `:scroll_down`, `:tab.next`…                                           | Any action by its name in [bindings.md](bindings.md), or by its dotted id. Actions take no argument.                                                                                                              |
+| `:scroll_down`, `:tab.next`…                                           | Any action by its name in [bindings.md](bindings.md), or by its dotted id. Actions take no argument; one typed with text names the command that takes it (`:new_workspace work` says to use `:wsnew work`).       |
 | `:tabrename [name]`                                                    | Renames the tab; without a name, opens the rename prompt.                                                                                                                                                         |
 | `:ls`                                                                  | Opens [tab search](#tab-search-and-tab-rename).                                                                                                                                                                   |
 | `:tab N`, `:tabnext N`, `:tab $`                                       | Goes to tab N of this workspace, as `{N}gt`; `$` the last, alone the next. Typed in full.                                                                                                                         |
@@ -8835,9 +9007,10 @@ give the rest.
 | `:bookmarkopen [title]`                                                | Opens the bookmark with that title in this tab; a partial or shared title, or none, opens a picker ([Bookmarks](#bookmarks)).                                                                                     |
 | `:bookmarktab [title]`                                                 | The same in a new tab in front.                                                                                                                                                                                   |
 | `:bookmarkfolder [path]`                                               | Lists one bookmark folder and its subfolders in a picker; without a path, the workspace's folder ([Bookmarks](#bookmarks)).                                                                                       |
-| `:bookmarkfoldertabs [path]`                                           | Opens every bookmark of the folder as tabs after this one, skipping those already open ([Bookmarks](#bookmarks)).                                                                                                 |
+| `:bookmarkfoldertabs [path] [workspace]`                               | Opens every bookmark of the folder as tabs, here or in a workspace (`+name` makes it), skipping those already open ([Bookmarks](#bookmarks)).                                                                     |
 | `:source`                                                              | Reads `config.toml` now instead of within 2 seconds (see [config.toml](#configtoml)).                                                                                                                             |
 | `:source path`                                                         | Loads that TOML file instead of `config.toml` until `config.toml` changes or a plain `:source`.                                                                                                                   |
+| `:viewsource path`                                                     | Opens a local file of any kind as text in a new tab; Tab completes the path. Alone, the page's source, as `gf` ([Local text files](#local-text-files)).                                                           |
 | `:config`                                                              | Opens `config.toml` in a new tab (read-only view); creates it from a commented template when it is missing.                                                                                                       |
 | `:mcp [on\|off\|revoke\|forget]`                                       | Agents and the [agent workspace](#agent-workspace): the status, on (asks `y/N`), off, revoke the grants, or forget its logins (asks `y/N`).                                                                       |
 | `:mcp log`, `:mcp request`                                             | The agents' last 100 calls and last 500 of the API tools; the waiting question's whole text, such as a file to save or a write through an [API](#apis-for-agents).                                                |
