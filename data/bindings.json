@@ -329,6 +329,61 @@
           ]
         },
         {
+          "name": "next_view",
+          "description": "Next view: a tab alone or a whole split (a count: view N)",
+          "keys": []
+        },
+        {
+          "name": "previous_view",
+          "description": "Previous view: a tab alone or a whole split",
+          "keys": []
+        },
+        {
+          "name": "select_view_1",
+          "description": "Show view 1 in this workspace",
+          "keys": []
+        },
+        {
+          "name": "select_view_2",
+          "description": "Show view 2 in this workspace",
+          "keys": []
+        },
+        {
+          "name": "select_view_3",
+          "description": "Show view 3 in this workspace",
+          "keys": []
+        },
+        {
+          "name": "select_view_4",
+          "description": "Show view 4 in this workspace",
+          "keys": []
+        },
+        {
+          "name": "select_view_5",
+          "description": "Show view 5 in this workspace",
+          "keys": []
+        },
+        {
+          "name": "select_view_6",
+          "description": "Show view 6 in this workspace",
+          "keys": []
+        },
+        {
+          "name": "select_view_7",
+          "description": "Show view 7 in this workspace",
+          "keys": []
+        },
+        {
+          "name": "select_view_8",
+          "description": "Show view 8 in this workspace",
+          "keys": []
+        },
+        {
+          "name": "select_view_9",
+          "description": "Show view 9 in this workspace",
+          "keys": []
+        },
+        {
           "name": "rename_tab",
           "description": "Rename tab",
           "keys": [
@@ -374,6 +429,19 @@
               "keys": "alt+9",
               "chords": [
                 "alt+9"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "alternate_tab",
+          "description": "The tab you used before this one; again toggles back",
+          "keys": [
+            {
+              "keys": "ctrl+b ;",
+              "chords": [
+                "ctrl+b",
+                ";"
               ]
             }
           ]
@@ -673,9 +741,34 @@
           ]
         },
         {
-          "name": "close_pane",
-          "description": "Close pane; the last pane closes the tab",
+          "name": "zoom_next",
+          "description": "Zoom the next pane, keeping the zoom",
           "keys": [
+            {
+              "keys": "ctrl+b shift+z",
+              "chords": [
+                "ctrl+b",
+                "shift+z"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "zoom_previous",
+          "description": "Zoom the previous pane, keeping the zoom",
+          "keys": []
+        },
+        {
+          "name": "break_pane",
+          "description": "Take the pane out of the split (its tab stays open); the last pane closes the tab",
+          "keys": [
+            {
+              "keys": "ctrl+b !",
+              "chords": [
+                "ctrl+b",
+                "!"
+              ]
+            },
             {
               "keys": "ctrl+b x",
               "chords": [
@@ -1064,6 +1157,11 @@
               ]
             }
           ]
+        },
+        {
+          "name": "new_workspace_unnamed",
+          "description": "New workspace named ws-1, ws-2, …",
+          "keys": []
         },
         {
           "name": "rename_workspace",
@@ -1726,6 +1824,21 @@
           "keys": []
         },
         {
+          "name": "report_bug",
+          "description": "Open the bug report form and copy a redacted report (:bug)",
+          "keys": []
+        },
+        {
+          "name": "request_feature",
+          "description": "Open the feature request form (:feature)",
+          "keys": []
+        },
+        {
+          "name": "version",
+          "description": "Show Vimma's and Firefox's versions; enter copies them (:version)",
+          "keys": []
+        },
+        {
           "name": "reload_hard",
           "description": "Reload, bypassing the cache",
           "keys": [
@@ -1880,6 +1993,16 @@
               ]
             }
           ]
+        },
+        {
+          "name": "download_open_last",
+          "description": "Open the last finished download (:downloadopen)",
+          "keys": []
+        },
+        {
+          "name": "download_show_last",
+          "description": "Show the last finished download in its folder (:downloadshow)",
+          "keys": []
         },
         {
           "name": "addons_manager",
@@ -2607,7 +2730,7 @@
         },
         {
           "name": "copy_mode",
-          "description": "Copy mode (caret browsing + selection)",
+          "description": "Copy mode with only a caret (caret browsing)",
           "keys": [
             {
               "keys": "ctrl+b [",
@@ -2615,11 +2738,29 @@
                 "ctrl+b",
                 "["
               ]
-            },
+            }
+          ]
+        },
+        {
+          "name": "copy_mode_select",
+          "description": "Copy mode with a selection started at the caret",
+          "keys": [
             {
               "keys": "v",
               "chords": [
                 "v"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "copy_mode_line",
+          "description": "Copy mode with the caret's line selected",
+          "keys": [
+            {
+              "keys": "V",
+              "chords": [
+                "V"
               ]
             }
           ]
@@ -3124,6 +3265,13 @@
                 "j"
               ],
               "mode": "panel"
+            },
+            {
+              "keys": "down",
+              "chords": [
+                "down"
+              ],
+              "mode": "panel"
             }
           ]
         },
@@ -3135,6 +3283,13 @@
               "keys": "k",
               "chords": [
                 "k"
+              ],
+              "mode": "panel"
+            },
+            {
+              "keys": "up",
+              "chords": [
+                "up"
               ],
               "mode": "panel"
             }
@@ -3372,6 +3527,16 @@
         {
           "name": "open_bookmark_tab",
           "description": "Open a bookmark by title in a new tab (picker)",
+          "keys": []
+        },
+        {
+          "name": "open_bookmark_folder",
+          "description": "Pick from one bookmark folder and its subfolders (:bookmarkfolder path)",
+          "keys": []
+        },
+        {
+          "name": "open_bookmark_folder_tabs",
+          "description": "Open every bookmark of a folder as tabs (:bookmarkfoldertabs path)",
           "keys": []
         },
         {
