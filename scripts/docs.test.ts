@@ -219,6 +219,21 @@ test("the agent page stays short: the deep material is linked in the guide", () 
   }
 });
 
+test("the agent page copies the agent workspace's shape and links how an agent handles its tabs", () => {
+  const agents = docs.pages.find((p) => p.slug === "agent-workspace")?.body ?? "";
+  const details = /<h2 id="details"[\s\S]*<\/article>/.exec(agents)?.[0] ?? "";
+  const overview = /<h3 id="agent-workspace">[\s\S]*?(?=<h3 )/.exec(details)?.[0] ?? "";
+  // the workspace's own rules, picked out of the guide's list, stay one list
+  assert.equal([...overview.matchAll(/<ul>/g)].length, 1);
+  for (const lead of ["Made for you.", "Not in the cycle.", "Emptied, never deleted.", "Sharing a tab with an agent is moving it", "Links from other apps never open in it.", "Its pages open no tabs or windows of their own."]) {
+    assert.ok(overview.includes(`<strong>${lead}</strong>`), lead);
+  }
+  // the agent's tab bookkeeping is the guide's, a link away
+  assert.doesNotMatch(details, /keeps its tabs in order|Tabs close when the agent quits/);
+  const more = /<h2 id="more-in-the-guide">[\s\S]*?<\/ul>/.exec(agents)?.[0] ?? "";
+  assert.match(more, /href="https:\/\/github\.com\/vimma-browser\/vimma\/blob\/[^"]+\/docs\/guide\.md#agent-workspace">[^<]*tabs/);
+});
+
 test("a guide link from another page to a heading the agent page sums up lands there", () => {
   const install = docs.pages.find((p) => p.slug === "install")?.body ?? "";
   assert.doesNotMatch(install, /guide\.md#scripting-with-vimma-ctl/);
