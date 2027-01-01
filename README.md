@@ -66,10 +66,10 @@ npm run release:sync -- v0.1.2     # … of a given release tag
   150 KB. The home page's bands have their own stylesheet (`assets/css/home.css`), so the docs
   pages do not load them. The build ships the stylesheets without comments or the whitespace
   around braces (`scripts/css.ts`). If a sync pushes a page over, slim the page or split it, not
-  the budget. The heaviest is the keys page (about 142 KB with Vimma 0.1.33, growing about 6 KB
-  a month with the bindings); about 29 KB of it is the rows' `data-search` attributes, which
-  repeat each row's text for the filter and are the first thing to build in the browser instead
-  when it nears 150 KB. Two scripts load only on first use, on any page, and so have budgets of their own:
+  the budget. The keys page reached 150.4 KB with Vimma 0.1.37 (about 6 KB a month with the
+  bindings), 31 KB of it `data-search` attributes that repeated each row's text for the filter;
+  the filter now reads the rows' own cells (`src/ts/site.ts`, `rowSearch`), which took the page
+  to 120 KB. The heaviest page is now a docs page (`docs/modes/`, about 142 KB). Two scripts load only on first use, on any page, and so have budgets of their own:
   the docs search index (`assets/js/docs-index.js`, 150 KB like a page, about 112 KB today),
   imported on the first search with the search's scoring (`assets/js/search.js`, about 1 KB),
   and the `?` overlay's list of Vimma keys (`assets/js/vimma-keys.js`, 32 KB, about 22 KB

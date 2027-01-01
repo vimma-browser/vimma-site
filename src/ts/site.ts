@@ -70,7 +70,34 @@ interface Filter {
   apply(): void;
 }
 
-/** Filters the [data-search] rows under `scope` by every word typed in `input`. Esc clears it;
+const rowText = new WeakMap<HTMLTableRowElement, string>();
+
+/** What the filter matches a row against: its section's title, action, name (also with spaces
+ * for its underscores) and keys with their modes, lower case. Read from the row's own cells, so
+ * the keys page ships each row's text once (scripts/keys-html.ts). */
+function rowSearch(row: HTMLTableRowElement): string {
+  let text = rowText.get(row);
+  if (text === undefined) {
+    const heading = row.closest("[data-keys-section]")?.querySelector("h2, h3, h4");
+    const name = row.querySelector(".name")?.textContent ?? "";
+    text = [
+      heading?.firstChild?.textContent?.trim() ?? "",
+      row.cells[0]?.textContent ?? "",
+      name,
+      name.replace(/_/g, " "),
+      ...[...row.querySelectorAll(".binding")].map((b) => {
+        const chords = [...b.querySelectorAll("kbd")].map((k) => k.textContent ?? "").join(" ");
+        return `${chords} ${b.querySelector(".mode")?.textContent ?? ""}`;
+      }),
+    ]
+      .join(" ")
+      .toLowerCase();
+    rowText.set(row, text);
+  }
+  return text;
+}
+
+/** Filters the key rows under `scope` by every word typed in `input`. Esc clears it;
  * when it is already empty, Esc leaves the field (keys page) or closes the overlay (dialog). */
 function keysFilter(
   input: HTMLInputElement,
@@ -80,16 +107,17 @@ function keysFilter(
   inDialog: boolean,
 ): Filter {
   const apply = (): void => {
-    const rows = [...scope.querySelectorAll<HTMLElement>("[data-search]")];
+    const rows = [...scope.querySelectorAll<HTMLTableRowElement>("[data-keys-section] tbody tr")];
     const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
     let shown = 0;
     for (const row of rows) {
-      const hit = terms.every((t) => (row.dataset["search"] ?? "").includes(t));
+      const text = rowSearch(row);
+      const hit = terms.every((t) => text.includes(t));
       row.hidden = !hit;
       if (hit) shown++;
     }
     for (const sec of scope.querySelectorAll<HTMLElement>("[data-keys-section]")) {
-      sec.hidden = !sec.querySelector("[data-search]:not([hidden])");
+      sec.hidden = !sec.querySelector("tbody tr:not([hidden])");
     }
     if (count) count.textContent = terms.length ? `${shown} of ${rows.length} actions` : `${rows.length} actions`;
     if (empty) empty.hidden = shown > 0 || rows.length === 0;
@@ -159,15 +187,6 @@ function renderVimmaKeys(data: OverlayKeys, into: HTMLElement): void {
     const body = el("tbody");
     for (const [action, name, bindings] of rows) {
       const tr = el("tr");
-      tr.dataset["search"] = [
-        title,
-        action,
-        name,
-        name.replace(/_/g, " "),
-        ...bindings.map(([chords, mode]) => `${chords.join(" ")} ${mode ?? ""}`),
-      ]
-        .join(" ")
-        .toLowerCase();
       const keys = el("span", "bindings");
       for (const [chords, mode] of bindings) {
         const binding = el("span", "binding");
