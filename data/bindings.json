@@ -102,16 +102,19 @@
           ]
         },
         {
+          "name": "new_tab_after",
+          "description": "New tab right after this one",
+          "keys": []
+        },
+        {
+          "name": "new_tab_before",
+          "description": "New tab right before this one",
+          "keys": []
+        },
+        {
           "name": "next_tab",
           "description": "Next tab (with a count: go to tab N)",
           "keys": [
-            {
-              "keys": "ctrl+b n",
-              "chords": [
-                "ctrl+b",
-                "n"
-              ]
-            },
             {
               "keys": "ctrl+tab",
               "chords": [
@@ -137,13 +140,6 @@
           "description": "Previous tab",
           "keys": [
             {
-              "keys": "ctrl+b p",
-              "chords": [
-                "ctrl+b",
-                "p"
-              ]
-            },
-            {
               "keys": "ctrl+shift+tab",
               "chords": [
                 "ctrl+shift+tab"
@@ -168,13 +164,6 @@
           "description": "Jump to tab 1 in this workspace",
           "keys": [
             {
-              "keys": "ctrl+b 1",
-              "chords": [
-                "ctrl+b",
-                "1"
-              ]
-            },
-            {
               "keys": "alt+1",
               "chords": [
                 "alt+1"
@@ -186,13 +175,6 @@
           "name": "select_tab_2",
           "description": "Jump to tab 2 in this workspace",
           "keys": [
-            {
-              "keys": "ctrl+b 2",
-              "chords": [
-                "ctrl+b",
-                "2"
-              ]
-            },
             {
               "keys": "alt+2",
               "chords": [
@@ -206,13 +188,6 @@
           "description": "Jump to tab 3 in this workspace",
           "keys": [
             {
-              "keys": "ctrl+b 3",
-              "chords": [
-                "ctrl+b",
-                "3"
-              ]
-            },
-            {
               "keys": "alt+3",
               "chords": [
                 "alt+3"
@@ -224,13 +199,6 @@
           "name": "select_tab_4",
           "description": "Jump to tab 4 in this workspace",
           "keys": [
-            {
-              "keys": "ctrl+b 4",
-              "chords": [
-                "ctrl+b",
-                "4"
-              ]
-            },
             {
               "keys": "alt+4",
               "chords": [
@@ -244,13 +212,6 @@
           "description": "Jump to tab 5 in this workspace",
           "keys": [
             {
-              "keys": "ctrl+b 5",
-              "chords": [
-                "ctrl+b",
-                "5"
-              ]
-            },
-            {
               "keys": "alt+5",
               "chords": [
                 "alt+5"
@@ -262,13 +223,6 @@
           "name": "select_tab_6",
           "description": "Jump to tab 6 in this workspace",
           "keys": [
-            {
-              "keys": "ctrl+b 6",
-              "chords": [
-                "ctrl+b",
-                "6"
-              ]
-            },
             {
               "keys": "alt+6",
               "chords": [
@@ -282,13 +236,6 @@
           "description": "Jump to tab 7 in this workspace",
           "keys": [
             {
-              "keys": "ctrl+b 7",
-              "chords": [
-                "ctrl+b",
-                "7"
-              ]
-            },
-            {
               "keys": "alt+7",
               "chords": [
                 "alt+7"
@@ -301,13 +248,6 @@
           "description": "Jump to tab 8 in this workspace",
           "keys": [
             {
-              "keys": "ctrl+b 8",
-              "chords": [
-                "ctrl+b",
-                "8"
-              ]
-            },
-            {
               "keys": "alt+8",
               "chords": [
                 "alt+8"
@@ -318,6 +258,141 @@
         {
           "name": "select_tab_9",
           "description": "Jump to tab 9 in this workspace; tab 10 and above: {N}gt or :tab N",
+          "keys": []
+        },
+        {
+          "name": "next_view",
+          "description": "Next view: a tab alone or a whole split (a count: view N)",
+          "keys": [
+            {
+              "keys": "ctrl+b n",
+              "chords": [
+                "ctrl+b",
+                "n"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "previous_view",
+          "description": "Previous view: a tab alone or a whole split",
+          "keys": [
+            {
+              "keys": "ctrl+b p",
+              "chords": [
+                "ctrl+b",
+                "p"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "select_view_1",
+          "description": "Show view 1 in this workspace",
+          "keys": [
+            {
+              "keys": "ctrl+b 1",
+              "chords": [
+                "ctrl+b",
+                "1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "select_view_2",
+          "description": "Show view 2 in this workspace",
+          "keys": [
+            {
+              "keys": "ctrl+b 2",
+              "chords": [
+                "ctrl+b",
+                "2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "select_view_3",
+          "description": "Show view 3 in this workspace",
+          "keys": [
+            {
+              "keys": "ctrl+b 3",
+              "chords": [
+                "ctrl+b",
+                "3"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "select_view_4",
+          "description": "Show view 4 in this workspace",
+          "keys": [
+            {
+              "keys": "ctrl+b 4",
+              "chords": [
+                "ctrl+b",
+                "4"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "select_view_5",
+          "description": "Show view 5 in this workspace",
+          "keys": [
+            {
+              "keys": "ctrl+b 5",
+              "chords": [
+                "ctrl+b",
+                "5"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "select_view_6",
+          "description": "Show view 6 in this workspace",
+          "keys": [
+            {
+              "keys": "ctrl+b 6",
+              "chords": [
+                "ctrl+b",
+                "6"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "select_view_7",
+          "description": "Show view 7 in this workspace",
+          "keys": [
+            {
+              "keys": "ctrl+b 7",
+              "chords": [
+                "ctrl+b",
+                "7"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "select_view_8",
+          "description": "Show view 8 in this workspace",
+          "keys": [
+            {
+              "keys": "ctrl+b 8",
+              "chords": [
+                "ctrl+b",
+                "8"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "select_view_9",
+          "description": "Show view 9 in this workspace",
           "keys": [
             {
               "keys": "ctrl+b 9",
@@ -327,61 +402,6 @@
               ]
             }
           ]
-        },
-        {
-          "name": "next_view",
-          "description": "Next view: a tab alone or a whole split (a count: view N)",
-          "keys": []
-        },
-        {
-          "name": "previous_view",
-          "description": "Previous view: a tab alone or a whole split",
-          "keys": []
-        },
-        {
-          "name": "select_view_1",
-          "description": "Show view 1 in this workspace",
-          "keys": []
-        },
-        {
-          "name": "select_view_2",
-          "description": "Show view 2 in this workspace",
-          "keys": []
-        },
-        {
-          "name": "select_view_3",
-          "description": "Show view 3 in this workspace",
-          "keys": []
-        },
-        {
-          "name": "select_view_4",
-          "description": "Show view 4 in this workspace",
-          "keys": []
-        },
-        {
-          "name": "select_view_5",
-          "description": "Show view 5 in this workspace",
-          "keys": []
-        },
-        {
-          "name": "select_view_6",
-          "description": "Show view 6 in this workspace",
-          "keys": []
-        },
-        {
-          "name": "select_view_7",
-          "description": "Show view 7 in this workspace",
-          "keys": []
-        },
-        {
-          "name": "select_view_8",
-          "description": "Show view 8 in this workspace",
-          "keys": []
-        },
-        {
-          "name": "select_view_9",
-          "description": "Show view 9 in this workspace",
-          "keys": []
         },
         {
           "name": "rename_tab",
@@ -1097,7 +1117,7 @@
         },
         {
           "name": "last_workspace",
-          "description": "Previous workspace you were in; again toggles back (Vim's ctrl+^)",
+          "description": "Previous workspace you were in; again toggles back",
           "keys": [
             {
               "keys": "ctrl+b ^",
@@ -1675,6 +1695,11 @@
               ]
             }
           ]
+        },
+        {
+          "name": "view_source_file",
+          "description": "View a local file's source in a new tab",
+          "keys": []
         },
         {
           "name": "suggestion_next",
@@ -3388,7 +3413,7 @@
         },
         {
           "name": "panel_mark",
-          "description": "Mark or unmark the selected tab",
+          "description": "Mark or unmark the selected tab or bookmark",
           "keys": [
             {
               "keys": "space",
@@ -3567,12 +3592,25 @@
         },
         {
           "name": "bookmarks_open_tab",
-          "description": "Bookmarks: open in a new background tab",
+          "description": "Bookmarks: open in a background tab (a folder or the marked: all)",
           "keys": [
             {
               "keys": "t",
               "chords": [
                 "t"
+              ],
+              "mode": "panel"
+            }
+          ]
+        },
+        {
+          "name": "bookmarks_workspace",
+          "description": "Bookmarks: open the marked, or this row, in a workspace (picker)",
+          "keys": [
+            {
+              "keys": "w",
+              "chords": [
+                "w"
               ],
               "mode": "panel"
             }
