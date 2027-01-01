@@ -12,7 +12,10 @@
 export type Block =
   /** A guide.md section by its heading, with its subsections unless `only` or `exclude`. */
   | { guide: string; exclude?: string[]; only?: boolean }
-  /** Top-level paragraphs of a guide.md section, by the text they start with, under a heading. */
+  /**
+   * Top-level paragraphs of a guide.md section, by the text they start with, under a heading. A
+   * start that begins "- " picks one item of the section's lists instead of the whole list.
+   */
   | { guideParas: { section: string; startsWith: string[] }; title: string; id: string }
   /** Sections of bindings.md, as key tables under one "Default keys" heading. */
   | { keys: string[] }
@@ -234,7 +237,26 @@ export const DOC_PAGES: DocPage[] = [
     group: "Use it with AI agents",
     description: "Let Vimma's own agent, or an AI agent such as Claude Code through MCP, use one workspace of its own, asking you first and again at checkpoints such as paying and sending a form; and script Vimma with vimma-ctl.",
     blocks: [
-      { guide: "Agent workspace", only: true },
+      // The workspace's own rules, item by item: the guide's overview also holds how an agent
+      // handles its tabs, which "More in the user guide" links, so that the page stays short as
+      // the agent's bookkeeping grows. A rule added to the overview is added here by hand.
+      {
+        guideParas: {
+          section: "Agent workspace",
+          startsWith: [
+            "Every profile has a workspace named `agent`",
+            "An agent only ever reaches this workspace",
+            "- **Made for you.**",
+            "- **Not in the cycle.**",
+            "- **Emptied, never deleted.**",
+            "- **Sharing a tab with an agent is moving it**",
+            "- **Links from other apps never open in it.**",
+            "- **Its pages open no tabs or windows of their own.**",
+          ],
+        },
+        title: "Agent workspace",
+        id: "agent-workspace",
+      },
       { guide: "What Vimma protects, and what it does not" },
       { keys: ["Agents"] },
       { limits: ["Agents (MCP)", "Vimma's own agent"] },

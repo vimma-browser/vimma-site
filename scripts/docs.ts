@@ -162,12 +162,29 @@ function guideParas(guide: MdSection, b: Extract<Block, { guideParas: unknown }>
   const sec = need(guide, b.guideParas.section);
   const blocks = rawBlocks(sec.body);
   const head = `<h${level} id="${b.id}">${escapeHtml(b.title)}</h${level}>\n`;
-  return head + b.guideParas.startsWith
-    .map((start) => {
-      const blk = blocks.find((x) => (x[0] ?? "").startsWith(start)) ?? fail(`guide.md "${sec.title}" has no paragraph starting "${start}"`);
-      return renderBlocks(blk, opts);
-    })
-    .join("\n");
+  // A start beginning "- " picks one item of a top-level list, anything else a whole block;
+  // items picked one after another from the same list stay one list.
+  const picks: { block: number; lines: string[]; item: boolean }[] = [];
+  for (const start of b.guideParas.startsWith) {
+    let pick: (typeof picks)[number] | undefined;
+    blocks.some((x, block) => {
+      if (!start.startsWith("- ")) {
+        if ((x[0] ?? "").startsWith(start)) pick = { block, lines: x, item: false };
+      } else if (x[0]?.startsWith("- ")) {
+        const at = x.findIndex((l) => l.startsWith(start));
+        if (at >= 0) {
+          const end = x.findIndex((l, i) => i > at && l.startsWith("- "));
+          pick = { block, lines: x.slice(at, end < 0 ? x.length : end), item: true };
+        }
+      }
+      return pick !== undefined;
+    });
+    if (!pick) fail(`guide.md "${sec.title}" has no paragraph or list item starting "${start}"`);
+    const last = picks[picks.length - 1];
+    if (last?.item && pick.item && last.block === pick.block) last.lines = [...last.lines, ...pick.lines];
+    else picks.push(pick);
+  }
+  return head + picks.map((p) => renderBlocks(p.lines, opts)).join("\n");
 }
 
 function limitsLinks(titles: string[], limits: MdSection, root: string): string {
